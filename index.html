@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سامانه آموزشی برادران کلاس سومی | آموزش های حرفه ای</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Vazirmatn', 'B Mehr', 'Tahoma', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Vazirmatn', 'B Mehr', 'Tahoma', sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .glass-nav { backdrop-filter: blur(16px); }
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .animate-float { animation: floatSoft 3.5s ease-in-out infinite; }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 9999px; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #000000 !important; }
+      .print-box { border: 1px solid #cbd5e1 !important; box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col selection:bg-indigo-600 selection:text-white">
+
+  <div id="toast-container" class="no-print fixed top-4 left-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <div id="confirm-modal" class="no-print fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        </div>
+        <div>
+          <h4 id="confirm-title" class="font-black text-base">تأیید عملیات</h4>
+          <p id="confirm-desc" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">آیا از انجام این عملیات مطمئن هستید؟</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-bold">انصراف</button>
+        <button id="confirm-yes-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">بله، انجام شود</button>
+      </div>
+    </div>
+  </div>
+
+  <header class="no-print sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 glass-nav">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="handleBrandClick()">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/25">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        </div>
+        <div>
+          <h1 id="brand-title-header" class="text-base sm:text-lg font-black tracking-tight bg-gradient-to-l from-indigo-600 to-violet-600 dark:from-indigo-400 dark:to-violet-400 bg-clip-text text-transparent">
+            سامانه آموزشی برادران کلاس سومی
+          </h1>
+          <p id="brand-slogan-header" class="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+            آموزش های حرفه ای • یاد بگیر. تمرین کن. حرفه ای شو
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <button id="cloud-status-pill" onclick="manualCloudSync()" title="وضعیت همگام‌سازی ابری و هاست" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-extrabold text-slate-600 dark:text-slate-300 hover:border-indigo-400 transition">
+          <span id="cloud-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span id="cloud-status-text" class="hidden sm:inline">حالت محلی</span>
+        </button>
+
+        <div id="header-session-badge" class="hidden items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/70 border border-indigo-200/70 dark:border-indigo-800/70 text-xs font-bold text-indigo-700 dark:text-indigo-300">
+          <span id="header-role-icon"></span>
+          <span id="header-user-name">کاربر</span>
+        </div>
+
+        <button onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" title="تغییر تم روشن و تیره">
+          <svg class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg class="w-5 h-5 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+
+        <button id="btn-logout" onclick="logoutUser()" class="hidden px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-400 transition text-xs font-extrabold">
+          خروج
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <section id="view-login" class="max-w-md mx-auto my-6 sm:my-12">
+      <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xl shadow-indigo-500/5 p-6 sm:p-8 space-y-6 relative overflow-hidden">
+        <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-l from-indigo-600 via-violet-600 to-purple-600"></div>
+        <div class="text-center pt-2">
+          <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-lg shadow-indigo-500/30 animate-float">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">ورود به پرتال آموزشی</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
+            پایه سوم دبستان • دسترسی اختصاصی دانش‌آموزان و مدیریت
+          </p>
+        </div>
+
+        <form onsubmit="handleLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-extrabold mb-1.5 text-slate-700 dark:text-slate-300">نام کاربری</label>
+            <input type="text" id="login-username" required autocomplete="username" dir="ltr" placeholder="Username" class="w-full px-4 py-3 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none transition text-sm text-left font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold mb-1.5 text-slate-700 dark:text-slate-300">رمز عبور</label>
+            <div class="relative">
+              <input type="password" id="login-password" required autocomplete="current-password" dir="ltr" placeholder="••••••••" class="w-full px-4 py-3 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none transition text-sm text-left font-bold" />
+              <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1" title="نمایش/مخفی کردن رمز">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+              </button>
+            </div>
+          </div>
+          <button type="submit" id="login-submit-btn" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-l from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-black text-sm shadow-lg shadow-indigo-500/25 transition">
+            ورود به سامانه
+          </button>
+        </form>
+
+        <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
+          <span>SHA-256</span>
+          <span>ورود اختصاصی</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-student" class="hidden space-y-6">
+      <div class="rounded-3xl bg-gradient-to-l from-indigo-600 via-violet-600 to-purple-700 text-white p-6 sm:p-8 shadow-xl shadow-indigo-500/20">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-3 py-1 rounded-full bg-white/15 text-xs font-bold">پایه سوم دبستان</span>
+              <span id="stu-seat-badge" class="px-3 py-1 rounded-full bg-amber-400/25 text-amber-200 text-xs font-bold">کد صندلی: -</span>
+              <span id="stu-streak-badge" class="px-3 py-1 rounded-full bg-emerald-400/25 text-emerald-100 text-xs font-bold">تداوم: ۰ هفته</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-black">سلام <span id="stu-welcome-name">دانش‌آموز</span> عزیز!</h2>
+            <p class="text-indigo-100 text-xs sm:text-sm max-w-xl leading-relaxed">
+              کاربرگ‌های آموزشی را در استودیوی حل تکمیل کن، در آزمایشگاه‌ها تمرین کن و شاخص‌های ۱۳ امتیازی را بررسی کن.
+            </p>
+            <div id="stu-medals-row" class="flex flex-wrap gap-2 pt-1"></div>
+          </div>
+          <div class="bg-white/15 backdrop-blur-md rounded-2xl p-4 sm:p-5 min-w-[240px] border border-white/20 space-y-2">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span>کاربرگ‌های ارسال‌شده:</span>
+              <span id="stu-stat-submitted">0</span>
+            </div>
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span>کاربرگ‌های تاییدشده:</span>
+              <span id="stu-stat-graded">0</span>
+            </div>
+            <div class="pt-2 border-t border-white/20 flex items-center justify-between text-sm font-black">
+              <span>شاخص میانگین:</span>
+              <span class="text-amber-300" id="stu-stat-avg">-</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="no-print flex flex-wrap gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+        <button onclick="switchStudentTab('worksheets')" id="stu-tab-btn-worksheets" class="px-4 py-2.5 rounded-2xl bg-indigo-600 text-white text-xs font-extrabold shadow-sm transition">
+          کاربرگ‌های آموزشی و استودیوی حل
+        </button>
+        <button onclick="switchStudentTab('labs')" id="stu-tab-btn-labs" class="px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-extrabold transition">
+          آزمایشگاه و شبیه‌سازهای سوم دبستان
+        </button>
+        <button onclick="switchStudentTab('report')" id="stu-tab-btn-report" class="px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-extrabold transition">
+          گزارش تحلیلی ۱۳ امتیازی
+        </button>
+      </div>
+
+      <div id="stu-tab-worksheets" class="space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2" id="stu-subject-filters"></div>
+          <select id="stu-week-filter" onchange="renderStudentWorksheets()" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold">
+            <option value="all">همه هفته‌ها و موضوعات</option>
+          </select>
+        </div>
+        <div id="stu-worksheets-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </div>
+
+      <div id="stu-tab-labs" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-5 shadow-sm">
+            <div>
+              <span class="px-3 py-1 rounded-xl bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 text-xs font-bold">ریاضی سوم دبستان</span>
+              <h3 class="text-xl font-black mt-2">جدول ارزش مکانی چهاررقمی (تا ۹۹۹۹)</h3>
+              <p class="text-xs text-slate-500 mt-1">مکعب‌های هزارتایی، صدتایی، دهتایی و یکی را تغییر بده:</p>
+            </div>
+            <div class="grid grid-cols-4 gap-2 text-center">
+              <div class="p-3 rounded-2xl bg-purple-50 dark:bg-purple-950/50 border border-purple-200 dark:border-purple-800">
+                <div class="text-xs font-black text-purple-700 dark:text-purple-300">هزارگان</div>
+                <div class="flex items-center justify-center gap-1.5 my-2">
+                  <button onclick="changePV4('th', -1)" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 font-black">-</button>
+                  <span id="pv4-th" class="text-xl font-black">2</span>
+                  <button onclick="changePV4('th', 1)" class="w-7 h-7 rounded-lg bg-purple-600 text-white font-black">+</button>
+                </div>
+                <div id="pv4-th-vis" class="flex flex-wrap justify-center gap-1 min-h-[24px]"></div>
+              </div>
+              <div class="p-3 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800">
+                <div class="text-xs font-black text-indigo-700 dark:text-indigo-300">صدگان</div>
+                <div class="flex items-center justify-center gap-1.5 my-2">
+                  <button onclick="changePV4('h', -1)" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 font-black">-</button>
+                  <span id="pv4-h" class="text-xl font-black">4</span>
+                  <button onclick="changePV4('h', 1)" class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-black">+</button>
+                </div>
+                <div id="pv4-h-vis" class="flex flex-wrap justify-center gap-1 min-h-[24px]"></div>
+              </div>
+              <div class="p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800">
+                <div class="text-xs font-black text-amber-700 dark:text-amber-300">دهگان</div>
+                <div class="flex items-center justify-center gap-1.5 my-2">
+                  <button onclick="changePV4('t', -1)" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 font-black">-</button>
+                  <span id="pv4-t" class="text-xl font-black">6</span>
+                  <button onclick="changePV4('t', 1)" class="w-7 h-7 rounded-lg bg-amber-600 text-white font-black">+</button>
+                </div>
+                <div id="pv4-t-vis" class="flex flex-wrap justify-center gap-1 min-h-[24px]"></div>
+              </div>
+              <div class="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800">
+                <div class="text-xs font-black text-emerald-700 dark:text-emerald-300">یکان</div>
+                <div class="flex items-center justify-center gap-1.5 my-2">
+                  <button onclick="changePV4('o', -1)" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 font-black">-</button>
+                  <span id="pv4-o" class="text-xl font-black">8</span>
+                  <button onclick="changePV4('o', 1)" class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-black">+</button>
+                </div>
+                <div id="pv4-o-vis" class="flex flex-wrap justify-center gap-1 min-h-[24px]"></div>
+              </div>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-800 text-center space-y-1">
+              <div id="pv4-number" class="text-2xl font-black text-indigo-600 dark:text-indigo-400">۲۴۶۸</div>
+              <div id="pv4-expanded" class="text-xs font-bold text-slate-600 dark:text-slate-300" dir="ltr">2000 + 400 + 60 + 8</div>
+            </div>
+          </div>
+
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-5 shadow-sm">
+            <div>
+              <span class="px-3 py-1 rounded-xl bg-violet-100 dark:bg-violet-950 text-violet-700 dark:text-violet-300 text-xs font-bold">ریاضی سوم دبستان</span>
+              <h3 class="text-xl font-black mt-2">ساعت ۲۴ ساعته (بعدازظهر و شب)</h3>
+              <p class="text-xs text-slate-500 mt-1">تبدیل ساعت عقربه‌ای به ساعت دیجیتال ۲۴ ساعته را تمرین کن:</p>
+            </div>
+            <div class="flex flex-col sm:flex-row items-center justify-around gap-4">
+              <svg width="160" height="160" viewBox="0 0 200 200" class="drop-shadow">
+                <circle cx="100" cy="100" r="92" fill="#ffffff" stroke="#7c3aed" stroke-width="6" />
+                <text x="100" y="28" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e293b">12</text>
+                <text x="172" y="105" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e293b">3</text>
+                <text x="100" y="182" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e293b">6</text>
+                <text x="28" y="105" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e293b">9</text>
+                <line id="c24-hour" x1="100" y1="100" x2="100" y2="55" stroke="#1e293b" stroke-width="6" stroke-linecap="round" />
+                <line id="c24-min" x1="100" y1="100" x2="100" y2="30" stroke="#e11d48" stroke-width="4" stroke-linecap="round" />
+                <circle cx="100" cy="100" r="5" fill="#7c3aed" />
+              </svg>
+              <div class="space-y-3 text-center sm:text-right">
+                <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 text-xs font-bold">
+                  <button onclick="setClockPeriod('AM')" id="btn-period-am" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white">صبح / قبل‌ازظهر</button>
+                  <button onclick="setClockPeriod('PM')" id="btn-period-pm" class="px-3 py-1.5 rounded-lg">بعدازظهر / شب</button>
+                </div>
+                <div id="c24-digital" class="text-3xl font-black text-violet-600 dark:text-violet-400" dir="ltr">09:45</div>
+                <div class="flex flex-wrap gap-1.5 justify-center sm:justify-start">
+                  <button onclick="stepClock24(15)" class="px-3 py-1.5 rounded-xl bg-violet-600 text-white text-xs font-bold">+ ۱۵ دقیقه</button>
+                  <button onclick="stepClock24(60)" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">+ ۱ ساعت</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-2 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4 shadow-sm">
+            <div>
+              <span class="px-3 py-1 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-bold">علوم تجربی سوم دبستان</span>
+              <h3 class="text-xl font-black mt-2">آزمایشگاه مواد، چرخه آب و نیروها</h3>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <button onclick="showScienceLab('evap')" class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-right hover:shadow-md transition">
+                <div class="font-black text-sm text-amber-800 dark:text-amber-300">تبخیر در چرخه آب</div>
+                <div class="text-[11px] text-slate-500 mt-1">گرمای خورشید آب دریا را بخار می‌کند</div>
+              </button>
+              <button onclick="showScienceLab('cond')" class="p-4 rounded-2xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 text-right hover:shadow-md transition">
+                <div class="font-black text-sm text-sky-800 dark:text-sky-300">میعان و بارش</div>
+                <div class="text-[11px] text-slate-500 mt-1">سرد شدن بخار در آسمان و تشکیل ابر و باران</div>
+              </button>
+              <button onclick="showScienceLab('force')" class="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-right hover:shadow-md transition">
+                <div class="font-black text-sm text-rose-800 dark:text-rose-300">نیرو و حرکت</div>
+                <div class="text-[11px] text-slate-500 mt-1">هل دادن، کشیدن، نیروی جاذبه و آهنربا</div>
+              </button>
+              <button onclick="showScienceLab('food')" class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-right hover:shadow-md transition">
+                <div class="font-black text-sm text-emerald-800 dark:text-emerald-300">خوراکی‌ها و سلامت</div>
+                <div class="text-[11px] text-slate-500 mt-1">گروه‌های غذایی: انرژی‌زا، رشد و محافظت</div>
+              </button>
+            </div>
+            <div id="sci-lab-output" class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 leading-relaxed">
+              روی یکی از کارت‌های بالا کلیک کن تا آزمایش علمی سوم دبستان نمایش داده شود.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="stu-tab-report" class="hidden space-y-5">
+        <div class="no-print flex justify-end">
+          <button onclick="window.print()" class="px-5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-md">
+            چاپ گزارش تحلیلی
+          </button>
+        </div>
+        <div id="stu-report-container" class="print-box rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 space-y-6 shadow-sm"></div>
+      </div>
+    </section>
+
+    <section id="view-solver" class="hidden space-y-6">
+      <div class="no-print flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4">
+        <button onclick="exitSolver()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-extrabold">
+          بازگشت به لیست کاربرگ‌ها
+        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="solver-timer-box" class="hidden px-3 py-1 rounded-xl bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 text-xs font-black">
+            زمان: <span id="solver-timer">00:00</span>
+          </span>
+          <button type="button" onclick="toggleFocusMode()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-bold">
+            حالت تمرکز
+          </button>
+          <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-bold">
+            چاپ کاربرگ
+          </button>
+        </div>
+      </div>
+
+      <div id="solver-header-card" class="print-box rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-2"></div>
+
+      <div class="no-print rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-black text-sm text-indigo-600 dark:text-indigo-400">استودیوی رسم و چرک‌نویس (Canvas)</h3>
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <button type="button" id="tool-pen" onclick="setCanvasTool('pen')" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-bold">قلم</button>
+            <button type="button" id="tool-eraser" onclick="setCanvasTool('eraser')" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold">پاک‌کن</button>
+            <input type="range" id="canvas-size" min="2" max="12" value="3" class="w-20" title="ضخامت" />
+            <button type="button" onclick="undoCanvas()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold">Undo</button>
+            <button type="button" onclick="redoCanvas()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold">Redo</button>
+            <button type="button" onclick="zoomCanvas(-0.2)" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold">-</button>
+            <button type="button" onclick="zoomCanvas(0.2)" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold">+</button>
+            <button type="button" onclick="clearCanvas()" class="px-3 py-1.5 rounded-xl bg-rose-100 text-rose-700 font-bold">پاک کردن بوم</button>
+          </div>
+        </div>
+        <div class="overflow-auto rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950">
+          <canvas id="solve-canvas" class="block w-full h-[300px] touch-none"></canvas>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <label class="cursor-pointer px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-extrabold">
+            آپلود عکس دست‌نویس
+            <input type="file" id="solver-photo-input" accept="image/*" onchange="handlePhotoUpload(event)" class="hidden" />
+          </label>
+          <span id="solver-photo-name" class="text-xs text-slate-500">عکسی انتخاب نشده است</span>
+        </div>
+      </div>
+
+      <div class="no-print rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 flex flex-wrap gap-1.5 text-xs font-mono" dir="ltr">
+        <button type="button" onclick="insertHelperChar('0')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 font-bold">0</button>
+        <button type="button" onclick="insertHelperChar('1')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 font-bold">1</button>
+        <button type="button" onclick="insertHelperChar('2')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 font-bold">2</button>
+        <button type="button" onclick="insertHelperChar('3')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 font-bold">3</button>
+        <button type="button" onclick="insertHelperChar('4')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 font-bold">4</button>
+        <button type="button" onclick="insertHelperChar('5')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 font-bold">5</button>
+        <button type="button" onclick="insertHelperChar('6')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 font-bold">6</button>
+        <button type="button" onclick="insertHelperChar('7')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 font-bold">7</button>
+        <button type="button" onclick="insertHelperChar('8')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 font-bold">8</button>
+        <button type="button" onclick="insertHelperChar('9')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 font-bold">9</button>
+        <button type="button" onclick="insertHelperChar('>')" class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 font-bold">&gt;</button>
+        <button type="button" onclick="insertHelperChar('<')" class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 font-bold">&lt;</button>
+        <button type="button" onclick="insertHelperChar('=')" class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 font-bold">=</button>
+        <button type="button" onclick="insertHelperChar('≠')" class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 font-bold">≠</button>
+        <button type="button" onclick="insertHelperChar('؟')" class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950 text-amber-700 font-bold">؟</button>
+        <button type="button" onclick="insertHelperChar('!')" class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950 text-amber-700 font-bold">!</button>
+        <button type="button" onclick="insertHelperChar('،')" class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950 text-amber-700 font-bold">،</button>
+      </div>
+
+      <form id="solver-form" onsubmit="submitWorksheetAnswers(event)" class="space-y-5"></form>
+    </section>
+
+    <section id="view-admin" class="hidden space-y-6">
+      <div class="rounded-3xl bg-gradient-to-l from-slate-900 via-indigo-950 to-slate-900 text-white p-6 sm:p-8 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="px-3 py-1 rounded-full bg-indigo-500/30 border border-indigo-400/30 text-indigo-200 text-xs font-bold">پنل مدیریت • ارزیاب: سلمانپور</span>
+          <h2 class="text-2xl sm:text-3xl font-black mt-2">مدیریت کاربران، دروس، کاربرگ‌ها، هوش مصنوعی و فضای ابری</h2>
+          <p class="text-slate-300 text-xs mt-1">مقیاس ارزیابی ۱۳ امتیازی • بدون بازخورد توصیفی و امضای آموزگار • کنترل صریح اجازه نمایش پاسخ</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="manualCloudSync()" class="px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-md">
+            همگام‌سازی ابری الان
+          </button>
+          <button onclick="exportBackupJSON()" class="px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-md">
+            دانلود پشتیبان (JSON)
+          </button>
+          <label class="cursor-pointer px-4 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 text-white text-xs font-extrabold">
+            بازیابی پشتیبان
+            <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <div class="no-print flex flex-wrap gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+        <button onclick="switchAdminTab('analytics')" id="adm-tab-btn-analytics" class="px-4 py-2.5 rounded-2xl bg-indigo-600 text-white text-xs font-extrabold">داشبورد تحلیلی</button>
+        <button onclick="switchAdminTab('users')" id="adm-tab-btn-users" class="px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-extrabold">مدیریت کاربران و رمزها</button>
+        <button onclick="switchAdminTab('subjects')" id="adm-tab-btn-subjects" class="px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-extrabold">مدیریت دروس</button>
+        <button onclick="switchAdminTab('builder')" id="adm-tab-btn-builder" class="px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-extrabold">کاربرگ‌ساز</button>
+        <button onclick="switchAdminTab('grading')" id="adm-tab-btn-grading" class="px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-extrabold relative">
+          صندوق تصحیح و AI
+          <span id="adm-pending-badge" class="hidden mr-1.5 px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px]">0</span>
+        </button>
+        <button onclick="switchAdminTab('cloud')" id="adm-tab-btn-cloud" class="px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-extrabold">اتصال ابری و هوش مصنوعی</button>
+        <button onclick="switchAdminTab('settings')" id="adm-tab-btn-settings" class="px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-extrabold">تنظیمات و چاپ</button>
+      </div>
+
+      <div id="adm-tab-analytics" class="space-y-6">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="adm-kpi-cards"></div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+            <h3 class="font-black text-base">نمودار عملکرد دروس کلاس</h3>
+            <div id="adm-subject-chart" class="space-y-4"></div>
+          </div>
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+            <h3 class="font-black text-base">رتبه‌بندی دانش‌آموزان کلاس سوم</h3>
+            <div id="adm-leaderboard" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="adm-tab-users" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4 h-fit">
+            <h3 id="user-form-title" class="font-black text-base text-indigo-600 dark:text-indigo-400">تعریف حساب کاربری دانش‌آموز</h3>
+            <form onsubmit="saveUserAccount(event)" class="space-y-3 text-xs">
+              <input type="hidden" id="edit-user-id" />
+              <div>
+                <label class="block font-bold mb-1">نام و نام خانوادگی دانش‌آموز *</label>
+                <input type="text" id="u-fullname" required placeholder="مثلاً: علوی" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block font-bold mb-1">نام کاربری *</label>
+                  <input type="text" id="u-username" required dir="ltr" placeholder="alavi" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-left font-mono" />
+                </div>
+                <div>
+                  <label class="block font-bold mb-1">رمز عبور *</label>
+                  <input type="text" id="u-password" dir="ltr" placeholder="برای ویرایش اختیاری" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-left font-mono" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block font-bold mb-1">کد صندلی</label>
+                  <input type="text" id="u-seat" placeholder="۳۰۱" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+                </div>
+                <div>
+                  <label class="block font-bold mb-1">وضعیت حساب</label>
+                  <select id="u-active" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+                    <option value="true">فعال</option>
+                    <option value="false">مسدود</option>
+                  </select>
+                </div>
+              </div>
+              <div class="flex gap-2 pt-2">
+                <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold">ذخیره حساب</button>
+                <button type="button" onclick="resetUserForm()" class="px-3 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold">انصراف</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="lg:col-span-2 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-black text-base">لیست دانش‌آموزان</h3>
+              <input type="text" id="user-search-input" oninput="renderAdminUsers()" placeholder="جستجو..." class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+            </div>
+            <div id="adm-users-list" class="space-y-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="adm-tab-subjects" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4 h-fit">
+            <h3 class="font-black text-base text-emerald-600 dark:text-emerald-400">افزودن درس جدید</h3>
+            <form onsubmit="addNewSubject(event)" class="space-y-3 text-xs">
+              <div>
+                <label class="block font-bold mb-1">نام درس *</label>
+                <input type="text" id="sub-title" required placeholder="ریاضی سوم دبستان" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block font-bold mb-1">آیکون</label>
+                  <input type="text" id="sub-icon" value="📘" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-center text-lg" />
+                </div>
+                <div>
+                  <label class="block font-bold mb-1">رنگ</label>
+                  <select id="sub-color" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+                    <option value="blue">آبی</option>
+                    <option value="amber">نارنجی</option>
+                    <option value="emerald">سبز</option>
+                    <option value="purple">بنفش</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="block font-bold mb-1">توضیح کوتاه</label>
+                <input type="text" id="sub-desc" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold">افزودن درس</button>
+            </form>
+          </div>
+          <div class="lg:col-span-2 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+            <h3 class="font-black text-base">دروس فعال</h3>
+            <div id="adm-subjects-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="adm-tab-builder" class="hidden space-y-6">
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-5">
+          <h3 class="font-black text-lg text-indigo-600 dark:text-indigo-400">کاربرگ‌ساز (مقیاس ۱۳ امتیازی)</h3>
+          <form onsubmit="saveNewWorksheet(event)" class="space-y-5 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div>
+                <label class="block font-bold mb-1">درس *</label>
+                <select id="wb-subject" required class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold"></select>
+              </div>
+              <div>
+                <label class="block font-bold mb-1">هفته *</label>
+                <input type="text" id="wb-week" required value="هفته دوم" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+              </div>
+              <div>
+                <label class="block font-bold mb-1">سطح</label>
+                <select id="wb-level" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+                  <option value="متوسط">متوسط</option>
+                  <option value="پیشرفته">پیشرفته</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold mb-1">زمان (دقیقه)</label>
+                <input type="number" id="wb-duration" value="15" min="0" max="120" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
+              <div class="sm:col-span-2">
+                <label class="block font-bold mb-1">عنوان کاربرگ *</label>
+                <input type="text" id="wb-title" required placeholder="کاربرگ هفته دوم" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+              </div>
+              <label class="flex items-center gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer mt-4 sm:mt-0">
+                <input type="checkbox" id="wb-allow-reveal" class="w-4 h-4 text-indigo-600" />
+                <span class="font-bold">اجازه نمایش پاسخ (پس از تصحیح)</span>
+              </label>
+            </div>
+
+            <div class="space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="font-black text-sm">سوالات کاربرگ</h4>
+                <div class="flex gap-2">
+                  <button type="button" onclick="addBuilderQuestion('choice')" class="px-3 py-1.5 rounded-xl bg-blue-600 text-white font-bold">+ تستی</button>
+                  <button type="button" onclick="addBuilderQuestion('text')" class="px-3 py-1.5 rounded-xl bg-amber-600 text-white font-bold">+ تشریحی</button>
+                </div>
+              </div>
+              <div id="wb-questions-container" class="space-y-4"></div>
+            </div>
+
+            <button type="submit" class="px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm">انتشار کاربرگ</button>
+          </form>
+        </div>
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+          <h3 class="font-black text-base">کاربرگ‌های منتشرشده</h3>
+          <div id="adm-worksheets-list" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <div id="adm-tab-grading" class="hidden space-y-6">
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-black text-base">صندوق تصحیح و هوش مصنوعی (سقف ۱۳)</h3>
+              <p class="text-xs text-slate-500">تصحیح ترکیبی با AI، تنظیم اجازه نمایش پاسخ و ثبت نهایی توسط سلمانپور</p>
+            </div>
+            <select id="grading-status-filter" onchange="renderAdminGradingList()" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold">
+              <option value="all">همه برگه‌ها</option>
+              <option value="pending">در انتظار تصحیح</option>
+              <option value="graded">تصحیح‌شده</option>
+            </select>
+          </div>
+          <div id="adm-submissions-list" class="space-y-4"></div>
+        </div>
+      </div>
+
+      <div id="adm-tab-cloud" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+            <h3 class="font-black text-base text-indigo-600 dark:text-indigo-400">اتصال ابری (Firebase RTDB / JSONBin)</h3>
+            <form onsubmit="saveCloudConfig(event)" class="space-y-3 text-xs">
+              <div>
+                <label class="block font-bold mb-1">سرویس ابری</label>
+                <select id="cloud-provider" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold">
+                  <option value="none">غیرفعال (فقط محلی)</option>
+                  <option value="firebase">Firebase Realtime Database</option>
+                  <option value="jsonbin">JSONBin.io</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold mb-1">Endpoint URL</label>
+                <input type="url" id="cloud-endpoint" dir="ltr" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-left font-mono" />
+              </div>
+              <div>
+                <label class="block font-bold mb-1">API Key (اختیاری)</label>
+                <input type="password" id="cloud-apikey" dir="ltr" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-left font-mono" />
+              </div>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white font-extrabold">ذخیره و تست</button>
+                <button type="button" onclick="pushToCloudNow()" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white font-extrabold">ارسال به ابر</button>
+                <button type="button" onclick="copyShareableCloudLink()" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 font-extrabold">کپی لینک همگام‌سازی</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+            <h3 class="font-black text-base text-violet-600 dark:text-violet-400">اتصال هوش مصنوعی برای تصحیح خودکار (Proxy / Worker)</h3>
+            <form onsubmit="saveAiConfig(event)" class="space-y-3 text-xs">
+              <div>
+                <label class="block font-bold mb-1">آدرس پروکسی هوش مصنوعی (Worker / Function)</label>
+                <input type="url" id="ai-endpoint" dir="ltr" placeholder="https://your-worker.workers.dev/grade" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-left font-mono" />
+              </div>
+              <div>
+                <label class="block font-bold mb-1">مدل پیشنهادی</label>
+                <input type="text" id="ai-model" dir="ltr" value="gemini-2.5-flash" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-left font-mono" />
+              </div>
+              <button type="submit" class="px-4 py-2.5 rounded-xl bg-violet-600 text-white font-extrabold">ذخیره تنظیمات AI</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div id="adm-tab-settings" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+            <h3 class="font-black text-base">تنظیمات برندینگ</h3>
+            <form onsubmit="saveSystemSettings(event)" class="space-y-3 text-xs">
+              <div>
+                <label class="block font-bold mb-1">نام سامانه</label>
+                <input type="text" id="set-brand-title" required class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+              </div>
+              <div>
+                <label class="block font-bold mb-1">شعار سامانه</label>
+                <input type="text" id="set-brand-slogan" required class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+              </div>
+              <div>
+                <label class="block font-bold mb-1">نام ارزیاب</label>
+                <input type="text" id="set-evaluator-name" required class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+              </div>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-extrabold">ذخیره</button>
+            </form>
+          </div>
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+            <h3 class="font-black text-base">تغییر رمز ورود مدیر</h3>
+            <form onsubmit="updateAdminCredentials(event)" class="space-y-3 text-xs">
+              <div>
+                <label class="block font-bold mb-1">نام کاربری مدیر</label>
+                <input type="text" id="set-admin-user" required dir="ltr" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-left font-mono" />
+              </div>
+              <div>
+                <label class="block font-bold mb-1">رمز عبور جدید</label>
+                <input type="password" id="set-admin-pass" required dir="ltr" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-left font-mono" />
+              </div>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-rose-600 text-white font-extrabold">به‌روزرسانی</button>
+            </form>
+          </div>
+        </div>
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-black text-base">لیست نمرات کل کلاس (مقیاس ۱۳)</h3>
+            <button onclick="window.print()" class="no-print px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">چاپ</button>
+          </div>
+          <div id="adm-full-gradebook" class="overflow-x-auto"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="no-print border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 mt-12">
+    <div class="max-w-7xl mx-auto px-4 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+      <div class="font-bold text-slate-700 dark:text-slate-300" id="footer-brand-text">
+        سامانه آموزشی برادران کلاس سومی | آموزش های حرفه ای
+      </div>
+      <div>پایه سوم دبستان</div>
+    </div>
+  </footer>
+
+  <script>
+    const DB_KEY = 'bks3_secure_db_v3';
+    const CLOUD_CFG_KEY = 'bks3_cloud_cfg_v3';
+    const AI_CFG_KEY = 'bks3_ai_cfg_v3';
+    const SESSION_KEY = 'bks3_active_session_v3';
+    const DEFAULT_ADMIN_HASH = '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4';
+
+    const DEFAULT_DB = {
+      updatedAt: 1700000000000,
+      settings: {
+        brandTitle: 'سامانه آموزشی برادران کلاس سومی',
+        brandSlogan: 'آموزش های حرفه ای • یاد بگیر. تمرین کن. حرفه ای شو',
+        evaluatorName: 'سلمانپور'
+      },
+      users: [
+        { id: 'u_admin', role: 'admin', fullName: 'سلمانپور', username: 'admin', passHash: DEFAULT_ADMIN_HASH, seat: 'مدیریت', active: true }
+      ],
+      subjects: [
+        { id: 'sub_math', title: 'ریاضی سوم دبستان', icon: '📐', color: 'blue', desc: 'محاسبات عمودی، الگوهای دو فلشه، محور اعداد و ساعت' },
+        { id: 'sub_farsi', title: 'فارسی سوم دبستان', icon: '📖', color: 'amber', desc: 'هم‌خانواده، هم‌معنی، مخالف، مفرد و جمع، املا' },
+        { id: 'sub_science', title: 'علوم تجربی سوم دبستان', icon: '🔬', color: 'emerald', desc: 'مواد و تغییر حالت‌ها، چرخه آب، نیرو و ایمنی' }
+      ],
+      worksheets: [
+        {
+          id: 'ws_math_2',
+          subjectId: 'sub_math',
+          week: 'هفته دوم',
+          level: 'پیشرفته',
+          duration: 20,
+          title: 'کاربرگ هفته دوم - ریاضی',
+          allowAnswerReveal: false,
+          questions: [
+            { id: 'qm1', type: 'choice', points: 4, prompt: 'حاصل ۵۱۲ - ۲۶۸ کدام است؟', options: ['۲۴۴', '۳۶۴', '۲۵۴', '۲۳۴'], correct: 0 },
+            { id: 'qm2', type: 'choice', points: 4, prompt: 'در الگوی ۱۲ (+۵) ۱۷ (-۲) ۱۵ (+۵) ... عدد بعدی کدام است؟', options: ['۲۰', '۲۲', '۱۸', '۲۳'], correct: 0 },
+            { id: 'qm3', type: 'text', points: 5, prompt: 'مورچه‌ای روی ۰ است و ۳ بار (+۵، -۲) حرکت می‌کند. جایگاه نهایی و راه‌حل را بنویسید.' }
+          ]
+        },
+        {
+          id: 'ws_farsi_2',
+          subjectId: 'sub_farsi',
+          week: 'هفته دوم',
+          level: 'متوسط',
+          duration: 15,
+          title: 'کاربرگ هفته دوم - فارسی',
+          allowAnswerReveal: false,
+          questions: [
+            { id: 'qf1', type: 'choice', points: 4, prompt: 'هم‌معنی واژه «آغاز» کدام است؟', options: ['شروع', 'پایان', 'پایانی', 'توقف'], correct: 0 },
+            { id: 'qf2', type: 'choice', points: 4, prompt: 'مخالف واژه «روشن» کدام است؟', options: ['تاریک', 'شفاف', 'درخشان', 'نورانی'], correct: 0 },
+            { id: 'qf3', type: 'text', points: 5, prompt: 'با واژه «مهربانی» یک جمله بسازید و درباره نظم در کلاس بنویسید.' }
+          ]
+        },
+        {
+          id: 'ws_sci_2',
+          subjectId: 'sub_science',
+          week: 'هفته دوم',
+          level: 'متوسط',
+          duration: 15,
+          title: 'کاربرگ هفته دوم - علوم',
+          allowAnswerReveal: false,
+          questions: [
+            { id: 'qs1', type: 'choice', points: 4, prompt: 'یخ زدن آب چه نوع تغییری است؟', options: ['فیزیکی', 'شیمیایی'], correct: 0 },
+            { id: 'qs2', type: 'choice', points: 4, prompt: 'سوختن چوب چه نوع تغییری است؟', options: ['شیمیایی', 'فیزیکی'], correct: 0 },
+            { id: 'qs3', type: 'text', points: 5, prompt: 'تفاوت مواد زنده و غیرزنده را بنویسید و ۳ ابزار اندازه‌گیری نام ببرید.' }
+          ]
+        }
+      ],
+      submissions: []
+    };
+
+    let db = null;
+    let cloudCfg = { provider: 'none', endpoint: '', apiKey: '' };
+    let aiCfg = { endpoint: '', model: 'gemini-2.5-flash' };
+    let currentUser = null;
+    let activeWorksheet = null;
+    let solverTimer = null;
+    let solverSecondsLeft = 0;
+    let selectedSubjectFilter = 'all';
+    let lastFocusedInput = null;
+
+    let canvas, ctx, isDrawing = false, canvasTool = 'pen', canvasZoom = 1, canvasHistory = [], canvasRedo = [], uploadedPhotoData = '';
+
+    async function sha256(text) {
+      if (window.crypto && window.crypto.subtle) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      let h = 0;
+      for (let i = 0; i < text.length; i++) h = Math.imul(31, h) + text.charCodeAt(i) | 0;
+      return 'fb_' + Math.abs(h).toString(16);
+    }
+
+    function loadConfigs() {
+      const params = new URLSearchParams(window.location.search);
+      const syncParam = params.get('sync');
+      if (syncParam) {
+        try {
+          const decoded = JSON.parse(atob(syncParam));
+          if (decoded && decoded.provider && decoded.endpoint) {
+            cloudCfg = decoded;
+            localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudCfg));
+            window.history.replaceState({}, document.title, window.location.pathname);
+          }
+        } catch {}
+      } else {
+        try { cloudCfg = JSON.parse(localStorage.getItem(CLOUD_CFG_KEY)) || cloudCfg; } catch {}
+      }
+      try { aiCfg = JSON.parse(localStorage.getItem(AI_CFG_KEY)) || aiCfg; } catch {}
+      updateCloudBadgeUI('idle');
+    }
+
+    function updateCloudBadgeUI(state) {
+      const dot = document.getElementById('cloud-dot');
+      const txt = document.getElementById('cloud-status-text');
+      if (cloudCfg.provider === 'none' || !cloudCfg.endpoint) {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        txt.textContent = 'حالت محلی';
+        return;
+      }
+      const map = {
+        syncing: ['w-2 h-2 rounded-full bg-blue-500 animate-ping', 'همگام‌سازی...'],
+        connected: ['w-2 h-2 rounded-full bg-emerald-500', 'متصل به ابر'],
+        error: ['w-2 h-2 rounded-full bg-rose-500', 'خطای اتصال'],
+        idle: ['w-2 h-2 rounded-full bg-emerald-500', 'آماده']
+      };
+      const [cls, label] = map[state] || map.idle;
+      dot.className = cls;
+      txt.textContent = label;
+    }
+
+    async function pullFromCloud(silent = true) {
+      if (cloudCfg.provider === 'none' || !cloudCfg.endpoint) return false;
+      updateCloudBadgeUI('syncing');
+      try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (cloudCfg.provider === 'jsonbin' && cloudCfg.apiKey) headers['X-Master-Key'] = cloudCfg.apiKey;
+        const res = await fetch(cloudCfg.endpoint, { headers });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const json = await res.json();
+        const remote = cloudCfg.provider === 'jsonbin' ? json.record : json;
+        if (remote && remote.users && remote.worksheets) {
+          if (!db || (remote.updatedAt || 0) >= (db.updatedAt || 0)) {
+            db = remote;
+            localStorage.setItem(DB_KEY, JSON.stringify(db));
+            applyBranding();
+          }
+        }
+        updateCloudBadgeUI('connected');
+        if (!silent) showToast('اطلاعات از ابر دریافت شد.', 'success');
+        return true;
+      } catch {
+        updateCloudBadgeUI('error');
+        if (!silent) showToast('خطا در دریافت اطلاعات ابری.', 'error');
+        return false;
+      }
+    }
+
+    async function pushToCloud(silent = true) {
+      if (cloudCfg.provider === 'none' || !cloudCfg.endpoint) return false;
+      updateCloudBadgeUI('syncing');
+      try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (cloudCfg.provider === 'jsonbin' && cloudCfg.apiKey) headers['X-Master-Key'] = cloudCfg.apiKey;
+        const res = await fetch(cloudCfg.endpoint, { method: 'PUT', headers, body: JSON.stringify(db) });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        updateCloudBadgeUI('connected');
+        if (!silent) showToast('اطلاعات روی ابر ذخیره شد.', 'success');
+        return true;
+      } catch {
+        updateCloudBadgeUI('error');
+        if (!silent) showToast('خطا در ارسال به ابر.', 'error');
+        return false;
+      }
+    }
+
+    async function manualCloudSync() {
+      if (cloudCfg.provider === 'none' || !cloudCfg.endpoint) {
+        showToast('حالت محلی فعال است.', 'info');
+        return;
+      }
+      const ok = await pullFromCloud(false);
+      if (ok && currentUser) currentUser.role === 'admin' ? openAdminPortal() : openStudentPortal();
+    }
+
+    async function initApp() {
+      if (localStorage.getItem('bks3_theme') === 'dark') document.documentElement.classList.add('dark');
+      loadConfigs();
+      try { db = JSON.parse(localStorage.getItem(DB_KEY)); } catch {}
+      if (!db || !db.users) {
+        db = JSON.parse(JSON.stringify(DEFAULT_DB));
+        localStorage.setItem(DB_KEY, JSON.stringify(db));
+      }
+      await pullFromCloud(true);
+      applyBranding();
+      checkSavedSession();
+    }
+
+    function saveDB(syncCloud = true) {
+      db.updatedAt = Date.now();
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+      if (syncCloud) pushToCloud(true);
+    }
+
+    function applyBranding() {
+      document.title = `${db.settings.brandTitle} | ${db.settings.brandSlogan}`;
+      document.getElementById('brand-title-header').textContent = db.settings.brandTitle;
+      document.getElementById('brand-slogan-header').textContent = db.settings.brandSlogan;
+      document.getElementById('footer-brand-text').textContent = `${db.settings.brandTitle} | ${db.settings.brandSlogan}`;
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const cls = type === 'success' ? 'bg-emerald-600 text-white' : type === 'error' ? 'bg-rose-600 text-white' : 'bg-slate-900 text-white dark:bg-indigo-600';
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg text-xs font-extrabold transition duration-300 ${cls}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3000);
+    }
+
+    function openConfirmModal(title, desc, onYes) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-desc').textContent = desc;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+      document.getElementById('confirm-yes-btn').onclick = () => { closeConfirmModal(); onYes(); };
+    }
+    function closeConfirmModal() { document.getElementById('confirm-modal').classList.add('hidden'); }
+    function toggleTheme() {
+      const d = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('bks3_theme', d ? 'dark' : 'light');
+    }
+    function togglePasswordVisibility() {
+      const inp = document.getElementById('login-password');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+    function switchView(id) {
+      ['view-login', 'view-student', 'view-solver', 'view-admin'].forEach(v => document.getElementById(v).classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function handleBrandClick() {
+      if (!currentUser) switchView('view-login');
+      else currentUser.role === 'admin' ? openAdminPortal() : openStudentPortal();
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById('login-submit-btn');
+      btn.disabled = true;
+      await pullFromCloud(true);
+      const uname = document.getElementById('login-username').value.trim().toLowerCase();
+      const passHash = await sha256(document.getElementById('login-password').value.trim());
+      const found = db.users.find(u => u.username.toLowerCase() === uname && u.passHash === passHash);
+      btn.disabled = false;
+      if (!found) return showToast('نام کاربری یا رمز عبور نادرست است.', 'error');
+      if (!found.active) return showToast('حساب غیرفعال است.', 'error');
+      currentUser = found;
+      localStorage.setItem(SESSION_KEY, found.id);
+      updateHeaderSession();
+      found.role === 'admin' ? openAdminPortal() : openStudentPortal();
+    }
+
+    function checkSavedSession() {
+      const uid = localStorage.getItem(SESSION_KEY);
+      const found = db.users.find(u => u.id === uid && u.active);
+      if (!found) { localStorage.removeItem(SESSION_KEY); return switchView('view-login'); }
+      currentUser = found;
+      updateHeaderSession();
+      found.role === 'admin' ? openAdminPortal() : openStudentPortal();
+    }
+
+    function updateHeaderSession() {
+      const badge = document.getElementById('header-session-badge');
+      const logoutBtn = document.getElementById('btn-logout');
+      if (currentUser) {
+        badge.classList.remove('hidden'); badge.classList.add('flex');
+        logoutBtn.classList.remove('hidden');
+        document.getElementById('header-role-icon').textContent = currentUser.role === 'admin' ? 'مدیریت:' : 'دانش‌آموز:';
+        document.getElementById('header-user-name').textContent = currentUser.fullName;
+      } else {
+        badge.classList.add('hidden'); logoutBtn.classList.add('hidden');
+      }
+    }
+
+    function logoutUser() {
+      if (solverTimer) clearInterval(solverTimer);
+      currentUser = null;
+      localStorage.removeItem(SESSION_KEY);
+      updateHeaderSession();
+      switchView('view-login');
+    }
+
+    function normalize13(score, maxPts) {
+      if (!maxPts || maxPts <= 0) return 0;
+      return Math.min(13, Math.round(((score / maxPts) * 13) * 10) / 10);
+    }
+
+    function openStudentPortal() {
+      switchView('view-student');
+      document.getElementById('stu-welcome-name').textContent = currentUser.fullName;
+      document.getElementById('stu-seat-badge').textContent = `کد صندلی: ${currentUser.seat || '-'}`;
+
+      const mySubs = db.submissions.filter(s => s.studentId === currentUser.id);
+      const graded = mySubs.filter(s => s.status === 'graded');
+      document.getElementById('stu-stat-submitted').textContent = mySubs.length;
+      document.getElementById('stu-stat-graded').textContent = graded.length;
+
+      const uniqueWeeks = new Set(mySubs.map(s => {
+        const w = db.worksheets.find(x => x.id === s.worksheetId);
+        return w ? w.week : s.submittedAt;
+      }));
+      document.getElementById('stu-streak-badge').textContent = `تداوم: ${uniqueWeeks.size} هفته`;
+
+      const medals = [];
+      if (mySubs.length >= 1) medals.push('تحویل فعال');
+      if (graded.some(s => normalize13(s.totalScore + (s.bonusScore || 0), s.maxPoints) >= 12)) medals.push('دقت بالا');
+      if (uniqueWeeks.size >= 2) medals.push('تداوم هفتگی');
+      document.getElementById('stu-medals-row').innerHTML = medals.map(m => `<span class="px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-bold">${m}</span>`).join('');
+
+      if (graded.length > 0) {
+        const avg13 = graded.reduce((a, s) => a + normalize13(s.totalScore + (s.bonusScore || 0), s.maxPoints), 0) / graded.length;
+        document.getElementById('stu-stat-avg').textContent = `${avg13.toFixed(1)} از ۱۳`;
+      } else {
+        document.getElementById('stu-stat-avg').textContent = '-';
+      }
+
+      renderStudentFilters();
+      renderStudentWorksheets();
+      renderPV4();
+      updateClock24Visual();
+    }
+
+    function switchStudentTab(tab) {
+      ['worksheets', 'labs', 'report'].forEach(t => {
+        document.getElementById(`stu-tab-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`stu-tab-btn-${t}`).className = t === tab
+          ? 'px-4 py-2.5 rounded-2xl bg-indigo-600 text-white text-xs font-extrabold shadow-sm transition'
+          : 'px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-extrabold transition';
+      });
+      if (tab === 'report') renderStudentReportCard();
+    }
+
+    function renderStudentFilters() {
+      document.getElementById('stu-subject-filters').innerHTML =
+        `<button onclick="setSubjectFilter('all')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold ${selectedSubjectFilter === 'all' ? 'bg-indigo-600 text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800'}">همه (${db.worksheets.length})</button>` +
+        db.subjects.map(sub => `<button onclick="setSubjectFilter('${sub.id}')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold ${selectedSubjectFilter === sub.id ? 'bg-indigo-600 text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800'}">${sub.icon} ${sub.title.replace(' سوم دبستان', '')}</button>`).join('');
+
+      const weeks = [...new Set(db.worksheets.map(w => w.week))];
+      const sel = document.getElementById('stu-week-filter');
+      const prev = sel.value;
+      sel.innerHTML = `<option value="all">همه هفته‌ها</option>` + weeks.map(w => `<option value="${w}">${w}</option>`).join('');
+      if (weeks.includes(prev)) sel.value = prev;
+    }
+
+    function setSubjectFilter(id) { selectedSubjectFilter = id; renderStudentFilters(); renderStudentWorksheets(); }
+
+    function renderStudentWorksheets() {
+      const weekVal = document.getElementById('stu-week-filter').value;
+      const list = db.worksheets.filter(w => (selectedSubjectFilter === 'all' || w.subjectId === selectedSubjectFilter) && (weekVal === 'all' || w.week === weekVal));
+      const grid = document.getElementById('stu-worksheets-grid');
+      grid.innerHTML = list.map(ws => {
+        const sub = db.subjects.find(s => s.id === ws.subjectId) || { title: 'درس', icon: '📘' };
+        const subm = db.submissions.find(s => s.studentId === currentUser.id && s.worksheetId === ws.id);
+        let badge = `<span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-bold">آماده حل</span>`;
+        let btn = `<button onclick="openWorksheetSolver('${ws.id}')" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">ورود به استودیوی حل</button>`;
+        if (subm) {
+          if (subm.status === 'graded') {
+            const s13 = normalize13(subm.totalScore + (subm.bonusScore || 0), subm.maxPoints);
+            badge = `<span class="px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[11px] font-extrabold">${s13} از ۱۳</span>`;
+            btn = `<button onclick="switchStudentTab('report')" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">مشاهده گزارش ۱۳ امتیازی</button>`;
+          } else {
+            badge = `<span class="px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 text-[11px] font-extrabold">در انتظار ارزیابی</span>`;
+            btn = `<button onclick="openWorksheetSolver('${ws.id}')" class="w-full py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-extrabold">مشاهده برگه ارسالی</button>`;
+          }
+        }
+        return `
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between space-y-4">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">${sub.icon} ${sub.title}</span>
+                ${badge}
+              </div>
+              <h4 class="font-black text-base">${ws.title}</h4>
+              <div class="flex gap-1.5 text-[11px] text-slate-500">
+                <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800">${ws.week}</span>
+                <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800">مقیاس ۱۳</span>
+              </div>
+            </div>
+            <div>${btn}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    let pv4State = { th: 2, h: 4, t: 6, o: 8 };
+    function changePV4(u, d) { pv4State[u] = Math.max(0, Math.min(9, pv4State[u] + d)); renderPV4(); }
+    function renderPV4() {
+      const colors = { th: 'bg-purple-500', h: 'bg-indigo-500', t: 'bg-amber-500', o: 'bg-emerald-500' };
+      ['th', 'h', 't', 'o'].forEach(u => {
+        document.getElementById(`pv4-${u}`).textContent = pv4State[u];
+        document.getElementById(`pv4-${u}-vis`).innerHTML = Array(pv4State[u]).fill(`<span class="w-2.5 h-2.5 rounded-sm ${colors[u]}"></span>`).join('');
+      });
+      const num = pv4State.th * 1000 + pv4State.h * 100 + pv4State.t * 10 + pv4State.o;
+      document.getElementById('pv4-number').textContent = num.toLocaleString('fa-IR');
+      document.getElementById('pv4-expanded').textContent = `${pv4State.th * 1000} + ${pv4State.h * 100} + ${pv4State.t * 10} + ${pv4State.o}`;
+    }
+
+    let c24Minutes = 9 * 60 + 45, c24Period = 'AM';
+    function setClockPeriod(p) {
+      c24Period = p;
+      document.getElementById('btn-period-am').className = p === 'AM' ? 'px-3 py-1.5 rounded-lg bg-indigo-600 text-white' : 'px-3 py-1.5 rounded-lg';
+      document.getElementById('btn-period-pm').className = p === 'PM' ? 'px-3 py-1.5 rounded-lg bg-indigo-600 text-white' : 'px-3 py-1.5 rounded-lg';
+      updateClock24Visual();
+    }
+    function stepClock24(m) { c24Minutes = (c24Minutes + m) % (12 * 60); updateClock24Visual(); }
+    function updateClock24Visual() {
+      const h12 = Math.floor(c24Minutes / 60), m = c24Minutes % 60;
+      const h24 = c24Period === 'PM' ? (h12 === 12 ? 12 : h12 + 12) : (h12 === 12 ? 0 : h12);
+      document.getElementById('c24-digital').textContent = `${String(h24).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+      const ma = m * 6 * Math.PI / 180, ha = ((h12 % 12) * 30 + m * 0.5) * Math.PI / 180;
+      document.getElementById('c24-min').setAttribute('x2', 100 + 68 * Math.sin(ma));
+      document.getElementById('c24-min').setAttribute('y2', 100 - 68 * Math.cos(ma));
+      document.getElementById('c24-hour').setAttribute('x2', 100 + 45 * Math.sin(ha));
+      document.getElementById('c24-hour').setAttribute('y2', 100 - 45 * Math.cos(ha));
+    }
+    function showScienceLab(k) {
+      const map = {
+        evap: 'تبخیر: گرمای خورشید آب را به بخار تبدیل می‌کند.',
+        cond: 'میعان و بارش: سرد شدن بخار در ارتفاع باعث تشکیل ابر و باران می‌شود.',
+        force: 'نیرو و حرکت: هل دادن، کشیدن، جاذبه و آهنربا.',
+        food: 'گروه‌های غذایی: انرژی‌زا، رشدکننده و محافظت‌کننده.'
+      };
+      document.getElementById('sci-lab-output').textContent = map[k] || '';
+    }
+
+    function initCanvas() {
+      canvas = document.getElementById('solve-canvas');
+      ctx = canvas.getContext('2d');
+      canvas.width = canvas.offsetWidth || 800;
+      canvas.height = 300;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      canvasHistory = [canvas.toDataURL()];
+      canvasRedo = [];
+      canvasZoom = 1;
+      canvas.style.transform = 'scale(1)';
+
+      const getPos = e => {
+        const r = canvas.getBoundingClientRect();
+        const pt = e.touches ? e.touches[0] : e;
+        return { x: (pt.clientX - r.left) / canvasZoom, y: (pt.clientY - r.top) / canvasZoom };
+      };
+      const start = e => { isDrawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
+      const move = e => {
+        if (!isDrawing) return;
+        const p = getPos(e);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = Number(document.getElementById('canvas-size').value) || 3;
+        ctx.strokeStyle = canvasTool === 'eraser' ? '#ffffff' : '#1d4ed8';
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      };
+      const end = () => {
+        if (!isDrawing) return;
+        isDrawing = false;
+        canvasHistory.push(canvas.toDataURL());
+        canvasRedo = [];
+      };
+      canvas.onmousedown = start; canvas.onmousemove = move; window.onmouseup = end;
+      canvas.ontouchstart = e => { e.preventDefault(); start(e); };
+      canvas.ontouchmove = e => { e.preventDefault(); move(e); };
+      canvas.ontouchend = end;
+    }
+
+    function setCanvasTool(t) {
+      canvasTool = t;
+      document.getElementById('tool-pen').className = t === 'pen' ? 'px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-bold' : 'px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold';
+      document.getElementById('tool-eraser').className = t === 'eraser' ? 'px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-bold' : 'px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold';
+    }
+    function undoCanvas() {
+      if (canvasHistory.length <= 1) return;
+      canvasRedo.push(canvasHistory.pop());
+      const img = new Image(); img.onload = () => { ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.drawImage(img, 0, 0); };
+      img.src = canvasHistory[canvasHistory.length - 1];
+    }
+    function redoCanvas() {
+      if (!canvasRedo.length) return;
+      const data = canvasRedo.pop(); canvasHistory.push(data);
+      const img = new Image(); img.onload = () => { ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.drawImage(img, 0, 0); };
+      img.src = data;
+    }
+    function zoomCanvas(d) {
+      canvasZoom = Math.max(0.8, Math.min(1.8, canvasZoom + d));
+      canvas.style.transformOrigin = 'top right';
+      canvas.style.transform = `scale(${canvasZoom})`;
+    }
+    function clearCanvas() {
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      canvasHistory.push(canvas.toDataURL());
+    }
+    function handlePhotoUpload(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      document.getElementById('solver-photo-name').textContent = f.name;
+      const r = new FileReader();
+      r.onload = ev => { uploadedPhotoData = ev.target.result; };
+      r.readAsDataURL(f);
+    }
+    function insertHelperChar(ch) {
+      if (!lastFocusedInput) return;
+      lastFocusedInput.value += ch;
+      lastFocusedInput.dispatchEvent(new Event('input'));
+    }
+    function toggleFocusMode() {
+      document.querySelector('header').classList.toggle('hidden');
+      document.querySelector('footer').classList.toggle('hidden');
+    }
+
+    function openWorksheetSolver(wsId) {
+      const ws = db.worksheets.find(w => w.id === wsId);
+      if (!ws) return;
+      activeWorksheet = ws;
+      uploadedPhotoData = '';
+      document.getElementById('solver-photo-name').textContent = 'عکسی انتخاب نشده است';
+
+      const draftKey = `bks3_draft_${currentUser.id}_${ws.id}`;
+      let draft = {};
+      try { draft = JSON.parse(localStorage.getItem(draftKey)) || {}; } catch {}
+
+      const existingSub = db.submissions.find(s => s.studentId === currentUser.id && s.worksheetId === ws.id);
+      const sub = db.subjects.find(s => s.id === ws.subjectId) || { title: 'درس', icon: '📘' };
+      switchView('view-solver');
+      initCanvas();
+
+      document.getElementById('solver-header-card').innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">${sub.icon} ${sub.title} • ${ws.week}</div>
+            <h2 class="text-xl sm:text-2xl font-black mt-1">${ws.title}</h2>
+          </div>
+          <div class="text-xs bg-slate-50 dark:bg-slate-800 p-3 rounded-2xl">
+            <strong>دانش‌آموز:</strong> ${currentUser.fullName} • <strong>مقیاس:</strong> ۱۳ امتیازی
+          </div>
+        </div>
+      `;
+
+      const timerBox = document.getElementById('solver-timer-box');
+      if (solverTimer) clearInterval(solverTimer);
+      if (!existingSub && ws.duration > 0) {
+        timerBox.classList.remove('hidden');
+        solverSecondsLeft = ws.duration * 60;
+        solverTimer = setInterval(() => {
+          solverSecondsLeft--;
+          const m = String(Math.floor(Math.max(0, solverSecondsLeft) / 60)).padStart(2, '0');
+          const s = String(Math.max(0, solverSecondsLeft) % 60).padStart(2, '0');
+          document.getElementById('solver-timer').textContent = `${m}:${s}`;
+          if (solverSecondsLeft <= 0) { clearInterval(solverTimer); document.getElementById('solver-form').requestSubmit(); }
+        }, 1000);
+      } else {
+        timerBox.classList.add('hidden');
+      }
+
+      const form = document.getElementById('solver-form');
+      form.innerHTML = ws.questions.map((q, idx) => {
+        const val = existingSub ? existingSub.answers[q.id] : draft[q.id];
+        if (q.type === 'choice') {
+          return `
+            <div class="print-box rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3">
+              <div class="flex justify-between text-xs font-extrabold"><span class="text-indigo-600">سوال ${idx + 1} (تستی)</span><span class="text-slate-400">بارم: ${q.points}</span></div>
+              <p class="text-sm font-bold">${q.prompt}</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${q.options.map((opt, oIdx) => `
+                  <label class="cursor-pointer flex items-center gap-2.5 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40">
+                    <input type="radio" name="ans_${q.id}" value="${oIdx}" ${val !== undefined && Number(val) === oIdx ? 'checked' : ''} ${existingSub ? 'disabled' : 'required'} onchange="saveDraft('${draftKey}','${q.id}',${oIdx})" />
+                    <span class="text-xs sm:text-sm">${opt}</span>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }
+        return `
+          <div class="print-box rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3">
+            <div class="flex justify-between text-xs font-extrabold"><span class="text-amber-600">سوال ${idx + 1} (تشریحی)</span><span class="text-slate-400">بارم: ${q.points}</span></div>
+            <p class="text-sm font-bold">${q.prompt}</p>
+            <textarea name="ans_${q.id}" rows="3" ${existingSub ? 'disabled' : 'required'} onfocus="lastFocusedInput=this" oninput="saveDraft('${draftKey}','${q.id}',this.value)" class="w-full p-3 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm">${val || ''}</textarea>
+          </div>
+        `;
+      }).join('') + (existingSub ? '' : `
+        <div class="no-print flex justify-end">
+          <button type="submit" class="px-8 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow-lg">تحویل کاربرگ</button>
+        </div>
+      `);
+    }
+
+    function saveDraft(key, qid, val) {
+      let d = {};
+      try { d = JSON.parse(localStorage.getItem(key)) || {}; } catch {}
+      d[qid] = val;
+      localStorage.setItem(key, JSON.stringify(d));
+    }
+
+    function exitSolver() {
+      if (solverTimer) clearInterval(solverTimer);
+      activeWorksheet = null;
+      openStudentPortal();
+    }
+
+    function submitWorksheetAnswers(e) {
+      e.preventDefault();
+      if (solverTimer) clearInterval(solverTimer);
+      const answers = {}, questionScores = {};
+      let autoScore = 0, hasText = false;
+      const maxPoints = activeWorksheet.questions.reduce((a, q) => a + Number(q.points || 0), 0);
+
+      activeWorksheet.questions.forEach(q => {
+        if (q.type === 'choice') {
+          const ch = document.querySelector(`input[name="ans_${q.id}"]:checked`);
+          const v = ch ? Number(ch.value) : -1;
+          answers[q.id] = v;
+          const pts = v === q.correct ? Number(q.points) : 0;
+          questionScores[q.id] = pts;
+          autoScore += pts;
+        } else {
+          const ta = document.querySelector(`textarea[name="ans_${q.id}"]`);
+          answers[q.id] = ta ? ta.value.trim() : '';
+          questionScores[q.id] = 0;
+          hasText = true;
+        }
+      });
+
+      const canvasData = canvas ? canvas.toDataURL('image/jpeg', 0.65) : '';
+      db.submissions.push({
+        id: 'subm_' + Date.now(),
+        studentId: currentUser.id,
+        worksheetId: activeWorksheet.id,
+        answers,
+        questionScores,
+        totalScore: autoScore,
+        bonusScore: 0,
+        maxPoints,
+        canvasSnapshot: canvasData,
+        photoSnapshot: uploadedPhotoData,
+        allowAnswerReveal: Boolean(activeWorksheet.allowAnswerReveal),
+        status: hasText ? 'pending' : 'graded',
+        submittedAt: new Date().toLocaleDateString('fa-IR')
+      });
+      localStorage.removeItem(`bks3_draft_${currentUser.id}_${activeWorksheet.id}`);
+      saveDB(true);
+      activeWorksheet = null;
+      showToast('کاربرگ ثبت شد.', 'success');
+      openStudentPortal();
+    }
+
+    function renderStudentReportCard() {
+      const container = document.getElementById('stu-report-container');
+      const mySubs = db.submissions.filter(s => s.studentId === currentUser.id);
+      const evaluator = db.settings.evaluatorName || 'سلمانپور';
+
+      const header = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <h3 class="text-xl sm:text-2xl font-black text-indigo-600 dark:text-indigo-400">گزارش تحلیلی ارزیابی (مقیاس ۱۳)</h3>
+            <p class="text-xs text-slate-500 mt-1">ارزیاب: ${evaluator}</p>
+          </div>
+          <div class="text-xs bg-slate-50 dark:bg-slate-800 p-3.5 rounded-2xl">
+            <strong>${currentUser.fullName}</strong> • صندلی: ${currentUser.seat || '-'}
+          </div>
+        </div>
+      `;
+
+      if (!mySubs.length) {
+        container.innerHTML = header + `<p class="text-center py-10 text-sm text-slate-400">هنوز کاربرگی ثبت نشده است.</p>`;
+        return;
+      }
+
+      container.innerHTML = header + mySubs.map(subm => {
+        const ws = db.worksheets.find(w => w.id === subm.worksheetId) || { title: 'کاربرگ', week: '-', subjectId: '', questions: [] };
+        const sub = db.subjects.find(s => s.id === ws.subjectId) || { title: 'درس', icon: '📘' };
+        const score13 = normalize13(subm.totalScore + (subm.bonusScore || 0), subm.maxPoints);
+        const statusLabel = subm.status === 'graded' ? (score13 >= 11 ? 'پیشرفته' : 'قابل قبول') : 'در انتظار ارزیابی';
+        const canReveal = Boolean(subm.allowAnswerReveal) && subm.status === 'graded';
+
+        const revealBlock = canReveal ? `
+          <div class="mt-3 p-3.5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/70 dark:border-indigo-800/60 text-xs space-y-1.5">
+            <div class="font-black text-indigo-700 dark:text-indigo-300">پاسخ‌های تاییدشده</div>
+            ${ws.questions.map((q, i) => q.type === 'choice' ? `<div>سوال ${i + 1}: <strong>${q.options[q.correct]}</strong></div>` : '').join('')}
+          </div>
+        ` : '';
+
+        return `
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-3 bg-slate-50/50 dark:bg-slate-800/30">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">${sub.icon} ${sub.title} • ${ws.week}</span>
+                <h4 class="font-black text-base">${ws.title}</h4>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="px-3 py-1 rounded-xl bg-slate-200 dark:bg-slate-700 text-xs font-extrabold">${statusLabel}</span>
+                <span class="px-3.5 py-1.5 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-black">${subm.status === 'graded' ? `${score13} / ۱۳` : 'در انتظار'}</span>
+              </div>
+            </div>
+            <div class="space-y-1.5 text-xs">
+              <div class="flex justify-between font-bold"><span>شاخص عملکرد</span><span>${Math.round((score13 / 13) * 100)}%</span></div>
+              <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                <div class="h-full bg-indigo-600 rounded-full" style="width:${(score13 / 13) * 100}%"></div>
+              </div>
+            </div>
+            ${revealBlock}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openAdminPortal() {
+      switchView('view-admin');
+      const pending = db.submissions.filter(s => s.status === 'pending').length;
+      const badge = document.getElementById('adm-pending-badge');
+      badge.textContent = pending;
+      badge.classList.toggle('hidden', pending === 0);
+      renderAdminAnalytics();
+    }
+
+    function switchAdminTab(tab) {
+      ['analytics', 'users', 'subjects', 'builder', 'grading', 'cloud', 'settings'].forEach(t => {
+        document.getElementById(`adm-tab-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`adm-tab-btn-${t}`).className = t === tab
+          ? 'px-4 py-2.5 rounded-2xl bg-indigo-600 text-white text-xs font-extrabold'
+          : 'px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-extrabold';
+      });
+      if (tab === 'analytics') renderAdminAnalytics();
+      if (tab === 'users') renderAdminUsers();
+      if (tab === 'subjects') renderAdminSubjects();
+      if (tab === 'builder') renderAdminBuilder();
+      if (tab === 'grading') renderAdminGradingList();
+      if (tab === 'cloud') renderAdminCloudTab();
+      if (tab === 'settings') renderAdminSettings();
+    }
+
+    function renderAdminAnalytics() {
+      const students = db.users.filter(u => u.role === 'student');
+      const graded = db.submissions.filter(s => s.status === 'graded');
+      const pending = db.submissions.filter(s => s.status === 'pending');
+      const avg13 = graded.length ? (graded.reduce((a, s) => a + normalize13(s.totalScore + (s.bonusScore || 0), s.maxPoints), 0) / graded.length).toFixed(1) : '-';
+
+      document.getElementById('adm-kpi-cards').innerHTML = `
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5"><div class="text-xs text-slate-400 font-bold">دانش‌آموزان</div><div class="text-2xl font-black text-indigo-600 mt-1">${students.length}</div></div>
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5"><div class="text-xs text-slate-400 font-bold">کاربرگ‌ها</div><div class="text-2xl font-black text-emerald-600 mt-1">${db.worksheets.length}</div></div>
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5"><div class="text-xs text-slate-400 font-bold">در انتظار</div><div class="text-2xl font-black text-amber-600 mt-1">${pending.length}</div></div>
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5"><div class="text-xs text-slate-400 font-bold">میانگین (از ۱۳)</div><div class="text-2xl font-black text-purple-600 mt-1">${avg13}</div></div>
+      `;
+
+      document.getElementById('adm-subject-chart').innerHTML = db.subjects.map(sub => {
+        const wsIds = db.worksheets.filter(w => w.subjectId === sub.id).map(w => w.id);
+        const subs = graded.filter(s => wsIds.includes(s.worksheetId));
+        const pct = subs.length ? Math.round((subs.reduce((a, s) => a + normalize13(s.totalScore + (s.bonusScore || 0), s.maxPoints), 0) / subs.length / 13) * 100) : 0;
+        return `<div class="space-y-1"><div class="flex justify-between text-xs font-bold"><span>${sub.icon} ${sub.title}</span><span>${pct}%</span></div><div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden"><div class="h-full bg-indigo-600 rounded-full" style="width:${pct}%"></div></div></div>`;
+      }).join('');
+
+      const ranked = students.map(st => {
+        const subs = graded.filter(s => s.studentId === st.id);
+        const avg = subs.length ? subs.reduce((a, s) => a + normalize13(s.totalScore + (s.bonusScore || 0), s.maxPoints), 0) / subs.length : 0;
+        return { ...st, avg, count: subs.length };
+      }).sort((a, b) => b.avg - a.avg);
+
+      document.getElementById('adm-leaderboard').innerHTML = ranked.length ? ranked.map((st, i) => `
+        <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 text-xs">
+          <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center font-black">${i + 1}</span><span class="font-black">${st.fullName}</span></div>
+          <span class="font-black text-emerald-600">${st.count ? st.avg.toFixed(1) + ' / ۱۳' : '-'}</span>
+        </div>
+      `).join('') : `<p class="text-xs text-slate-400">دانش‌آموزی ثبت نشده است.</p>`;
+    }
+
+    function renderAdminUsers() {
+      const q = (document.getElementById('user-search-input').value || '').trim().toLowerCase();
+      const students = db.users.filter(u => u.role === 'student' && (u.fullName.toLowerCase().includes(q) || u.username.toLowerCase().includes(q)));
+      document.getElementById('adm-users-list').innerHTML = students.length ? students.map(st => `
+        <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 bg-slate-50/50 dark:bg-slate-800/30 text-xs">
+          <div>
+            <div class="font-black text-sm">${st.fullName} <span class="text-[11px] px-2 py-0.5 rounded-md ${st.active ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${st.active ? 'فعال' : 'مسدود'}</span></div>
+            <div class="text-slate-500 mt-1">کاربر: <span class="font-mono" dir="ltr">${st.username}</span> • صندلی: ${st.seat || '-'}</div>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="editUserAccount('${st.id}')" class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-800 font-bold">ویرایش / رمز</button>
+            <button onclick="deleteUserAccount('${st.id}')" class="px-3 py-1.5 rounded-xl bg-rose-100 text-rose-700 font-bold">حذف</button>
+          </div>
+        </div>
+      `).join('') : `<p class="text-xs text-slate-400 text-center py-8">دانش‌آموزی یافت نشد.</p>`;
+    }
+
+    async function saveUserAccount(e) {
+      e.preventDefault();
+      const editId = document.getElementById('edit-user-id').value;
+      const fullName = document.getElementById('u-fullname').value.trim();
+      const username = document.getElementById('u-username').value.trim().toLowerCase();
+      const password = document.getElementById('u-password').value.trim();
+      const seat = document.getElementById('u-seat').value.trim();
+      const active = document.getElementById('u-active').value === 'true';
+      if (db.users.some(u => u.username.toLowerCase() === username && u.id !== editId)) return showToast('نام کاربری تکراری است.', 'error');
+      if (editId) {
+        const t = db.users.find(u => u.id === editId);
+        if (t) { t.fullName = fullName; t.username = username; if (password) t.passHash = await sha256(password); t.seat = seat; t.active = active; }
+      } else {
+        if (!password) return showToast('رمز عبور الزامی است.', 'error');
+        db.users.push({ id: 'u_' + Date.now(), role: 'student', fullName, username, passHash: await sha256(password), seat, active });
+      }
+      saveDB(true); resetUserForm(); renderAdminUsers(); showToast('ذخیره شد.', 'success');
+    }
+    function editUserAccount(id) {
+      const u = db.users.find(x => x.id === id); if (!u) return;
+      document.getElementById('edit-user-id').value = u.id;
+      document.getElementById('u-fullname').value = u.fullName;
+      document.getElementById('u-username').value = u.username;
+      document.getElementById('u-password').value = '';
+      document.getElementById('u-seat').value = u.seat || '';
+      document.getElementById('u-active').value = String(u.active);
+    }
+    function resetUserForm() {
+      document.getElementById('edit-user-id').value = '';
+      ['u-fullname', 'u-username', 'u-password', 'u-seat'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('u-active').value = 'true';
+    }
+    function deleteUserAccount(id) {
+      openConfirmModal('حذف حساب', 'حساب و برگه‌های دانش‌آموز حذف شوند؟', () => {
+        db.users = db.users.filter(u => u.id !== id);
+        db.submissions = db.submissions.filter(s => s.studentId !== id);
+        saveDB(true); renderAdminUsers();
+      });
+    }
+
+    function renderAdminSubjects() {
+      document.getElementById('adm-subjects-list').innerHTML = db.subjects.map(sub => `
+        <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex justify-between items-start bg-slate-50/50 dark:bg-slate-800/30">
+          <div><div class="font-black text-base">${sub.icon} ${sub.title}</div><p class="text-xs text-slate-500 mt-1">${sub.desc || ''}</p></div>
+          <button onclick="deleteSubject('${sub.id}')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold">حذف</button>
+        </div>
+      `).join('');
+    }
+    function addNewSubject(e) {
+      e.preventDefault();
+      db.subjects.push({ id: 'sub_' + Date.now(), title: document.getElementById('sub-title').value.trim(), icon: document.getElementById('sub-icon').value.trim() || '📘', color: document.getElementById('sub-color').value, desc: document.getElementById('sub-desc').value.trim() });
+      saveDB(true); document.getElementById('sub-title').value = ''; renderAdminSubjects(); showToast('درس اضافه شد.', 'success');
+    }
+    function deleteSubject(id) {
+      openConfirmModal('حذف درس', 'این درس حذف شود؟', () => { db.subjects = db.subjects.filter(s => s.id !== id); saveDB(true); renderAdminSubjects(); });
+    }
+
+    let builderQuestions = [];
+    function renderAdminBuilder() {
+      document.getElementById('wb-subject').innerHTML = db.subjects.map(s => `<option value="${s.id}">${s.icon} ${s.title}</option>`).join('');
+      if (!builderQuestions.length) addBuilderQuestion('choice'); else renderBuilderQuestionsUI();
+      renderAdminWorksheetsList();
+    }
+    function addBuilderQuestion(type) {
+      builderQuestions.push({ id: 'bq_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), type, points: 4, prompt: '', options: ['', '', '', ''], correct: 0 });
+      renderBuilderQuestionsUI();
+    }
+    function removeBuilderQuestion(i) { builderQuestions.splice(i, 1); renderBuilderQuestionsUI(); }
+    function renderBuilderQuestionsUI() {
+      document.getElementById('wb-questions-container').innerHTML = builderQuestions.map((q, idx) => `
+        <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 space-y-2.5">
+          <div class="flex justify-between items-center">
+            <span class="font-black text-indigo-600">سوال ${idx + 1} (${q.type === 'choice' ? 'تستی' : 'تشریحی'})</span>
+            <div class="flex items-center gap-2">
+              <input type="number" step="0.5" min="0.5" max="13" value="${q.points}" onchange="builderQuestions[${idx}].points=Number(this.value)" class="w-16 p-1 rounded-lg border text-center" />
+              <button type="button" onclick="removeBuilderQuestion(${idx})" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold">حذف</button>
+            </div>
+          </div>
+          <textarea rows="2" required oninput="builderQuestions[${idx}].prompt=this.value" placeholder="صورت سوال..." class="w-full p-2.5 rounded-xl border bg-white dark:bg-slate-900">${q.prompt}</textarea>
+          ${q.type === 'choice' ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${[0,1,2,3].map(o => `<div class="flex items-center gap-1.5"><input type="radio" name="corr_${idx}" ${q.correct===o?'checked':''} onchange="builderQuestions[${idx}].correct=${o}" /><input type="text" required value="${q.options[o]}" oninput="builderQuestions[${idx}].options[${o}]=this.value" placeholder="گزینه ${o+1}" class="flex-1 p-2 rounded-lg border bg-white dark:bg-slate-900" /></div>`).join('')}</div>` : ''}
+        </div>
+      `).join('');
+    }
+    function saveNewWorksheet(e) {
+      e.preventDefault();
+      if (!builderQuestions.length) return showToast('حداقل یک سوال اضافه کنید.', 'error');
+      db.worksheets.unshift({
+        id: 'ws_' + Date.now(),
+        subjectId: document.getElementById('wb-subject').value,
+        week: document.getElementById('wb-week').value.trim(),
+        level: document.getElementById('wb-level').value,
+        duration: Number(document.getElementById('wb-duration').value) || 0,
+        title: document.getElementById('wb-title').value.trim(),
+        allowAnswerReveal: document.getElementById('wb-allow-reveal').checked,
+        questions: JSON.parse(JSON.stringify(builderQuestions))
+      });
+      saveDB(true); builderQuestions = []; document.getElementById('wb-title').value = ''; renderAdminBuilder(); showToast('کاربرگ منتشر شد.', 'success');
+    }
+    function renderAdminWorksheetsList() {
+      document.getElementById('adm-worksheets-list').innerHTML = db.worksheets.map(ws => `
+        <div class="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div><span class="font-black text-sm">${ws.title}</span> <span class="text-slate-400">(${ws.week})</span></div>
+          <div class="flex items-center gap-2">
+            <button onclick="toggleWorksheetReveal('${ws.id}')" class="px-3 py-1.5 rounded-xl font-bold ${ws.allowAnswerReveal ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 dark:bg-slate-800'}">${ws.allowAnswerReveal ? 'نمایش پاسخ: مجاز' : 'نمایش پاسخ: قفل'}</button>
+            <button onclick="deleteWorksheet('${ws.id}')" class="px-3 py-1.5 rounded-xl bg-rose-100 text-rose-700 font-bold">حذف</button>
+          </div>
+        </div>
+      `).join('');
+    }
+    function toggleWorksheetReveal(id) {
+      const ws = db.worksheets.find(w => w.id === id); if (!ws) return;
+      ws.allowAnswerReveal = !ws.allowAnswerReveal;
+      db.submissions.filter(s => s.worksheetId === id).forEach(s => s.allowAnswerReveal = ws.allowAnswerReveal);
+      saveDB(true); renderAdminWorksheetsList(); showToast('وضعیت اجازه نمایش پاسخ به‌روزرسانی شد.', 'success');
+    }
+    function deleteWorksheet(id) {
+      openConfirmModal('حذف کاربرگ', 'این کاربرگ حذف شود؟', () => { db.worksheets = db.worksheets.filter(w => w.id !== id); saveDB(true); renderAdminWorksheetsList(); });
+    }
+
+    function renderAdminGradingList() {
+      const filter = document.getElementById('grading-status-filter').value;
+      const list = db.submissions.filter(s => filter === 'all' || s.status === filter).slice().reverse();
+      document.getElementById('adm-submissions-list').innerHTML = list.length ? list.map(subm => {
+        const stu = db.users.find(u => u.id === subm.studentId) || { fullName: 'دانش‌آموز' };
+        const ws = db.worksheets.find(w => w.id === subm.worksheetId) || { title: 'کاربرگ', questions: [] };
+        const s13 = normalize13(subm.totalScore + (subm.bonusScore || 0), subm.maxPoints);
+        return `
+          <div class="rounded-3xl border border-slate-200 dark:border-slate-800 p-5 space-y-4 bg-white dark:bg-slate-900">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+              <div><div class="font-black text-base">${stu.fullName} — <span class="text-xs text-slate-500">${ws.title}</span></div><div class="text-[11px] text-slate-400">${subm.submittedAt}</div></div>
+              <div class="flex items-center gap-2">
+                <button onclick="runAiAutoGrade('${subm.id}')" class="px-3 py-1.5 rounded-xl bg-violet-600 text-white text-xs font-extrabold">تصحیح خودکار AI</button>
+                <span class="px-3 py-1 rounded-xl bg-emerald-100 text-emerald-700 text-xs font-black">${s13} / ۱۳</span>
+              </div>
+            </div>
+            <div class="space-y-2 text-xs">
+              ${ws.questions.map((q, i) => {
+                const ans = subm.answers[q.id];
+                const cur = subm.questionScores?.[q.id] ?? 0;
+                if (q.type === 'choice') return `<div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800">سوال ${i+1}: ${Number(ans)===q.correct?'درست':'غلط'} (${cur}/${q.points})</div>`;
+                return `<div class="p-3 rounded-xl bg-amber-50/60 dark:bg-amber-950/30 space-y-1.5"><div class="font-bold">سوال ${i+1}: ${ans || '-'}</div><div class="flex items-center gap-2"><span>نمره (از ${q.points}):</span><input type="number" step="0.5" min="0" max="${q.points}" id="gscore_${subm.id}_${q.id}" value="${cur}" class="w-20 p-1 rounded-lg border text-center font-black" /></div></div>`;
+              }).join('')}
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <div class="flex items-center gap-4 text-xs">
+                <label class="flex items-center gap-1.5 font-bold"><span>تشویقی (+):</span><input type="number" step="0.5" min="0" max="3" id="gbonus_${subm.id}" value="${subm.bonusScore || 0}" class="w-16 p-1.5 rounded-lg border text-center font-black" /></label>
+                <label class="flex items-center gap-1.5 font-bold cursor-pointer"><input type="checkbox" id="greveal_${subm.id}" ${subm.allowAnswerReveal ? 'checked' : ''} /><span>اجازه نمایش پاسخ</span></label>
+              </div>
+              <button onclick="saveGradedSubmission('${subm.id}')" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">تایید نهایی (سلمانپور)</button>
+            </div>
+          </div>
+        `;
+      }).join('') : `<p class="text-center py-10 text-xs text-slate-400">برگه‌ای نیست.</p>`;
+    }
+
+    async function runAiAutoGrade(submId) {
+      const subm = db.submissions.find(s => s.id === submId);
+      const ws = db.worksheets.find(w => w.id === subm?.worksheetId);
+      if (!subm || !ws) return;
+      if (aiCfg.endpoint) {
+        try {
+          const res = await fetch(aiCfg.endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ model: aiCfg.model, evaluator: db.settings.evaluatorName || 'سلمانپور', scale: 13, worksheet: ws, submission: subm })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data.questionScores) subm.questionScores = data.questionScores;
+            if (typeof data.totalScore === 'number') subm.totalScore = data.totalScore;
+            saveDB(true); renderAdminGradingList(); return showToast('تصحیح AI انجام شد.', 'success');
+          }
+        } catch {}
+      }
+      let sum = 0;
+      ws.questions.forEach(q => {
+        if (q.type === 'choice') {
+          const pts = Number(subm.answers[q.id]) === q.correct ? Number(q.points) : 0;
+          subm.questionScores[q.id] = pts; sum += pts;
+        } else {
+          const txt = (subm.answers[q.id] || '').trim();
+          const pts = txt.length >= 12 ? Number(q.points) : (txt.length > 0 ? Math.round(Number(q.points) * 0.5 * 10) / 10 : 0);
+          subm.questionScores[q.id] = pts; sum += pts;
+        }
+      });
+      subm.totalScore = sum;
+      saveDB(true); renderAdminGradingList(); showToast('پیش‌نویس تصحیح خودکار آماده شد.', 'success');
+    }
+
+    function saveGradedSubmission(submId) {
+      const subm = db.submissions.find(s => s.id === submId);
+      const ws = db.worksheets.find(w => w.id === subm?.worksheetId);
+      if (!subm || !ws) return;
+      let total = 0;
+      ws.questions.forEach(q => {
+        if (q.type === 'choice') total += Number(subm.questionScores[q.id] || 0);
+        else {
+          const inp = document.getElementById(`gscore_${subm.id}_${q.id}`);
+          const v = inp ? Math.max(0, Math.min(Number(q.points), Number(inp.value) || 0)) : 0;
+          subm.questionScores[q.id] = v; total += v;
+        }
+      });
+      subm.totalScore = total;
+      subm.bonusScore = Math.max(0, Number(document.getElementById(`gbonus_${subm.id}`).value) || 0);
+      subm.allowAnswerReveal = document.getElementById(`greveal_${subm.id}`).checked;
+      subm.status = 'graded';
+      saveDB(true); openAdminPortal(); switchAdminTab('grading'); showToast('ثبت شد.', 'success');
+    }
+
+    function renderAdminCloudTab() {
+      document.getElementById('cloud-provider').value = cloudCfg.provider || 'none';
+      document.getElementById('cloud-endpoint').value = cloudCfg.endpoint || '';
+      document.getElementById('cloud-apikey').value = cloudCfg.apiKey || '';
+      document.getElementById('ai-endpoint').value = aiCfg.endpoint || '';
+      document.getElementById('ai-model').value = aiCfg.model || 'gemini-2.5-flash';
+    }
+    async function saveCloudConfig(e) {
+      e.preventDefault();
+      cloudCfg = { provider: document.getElementById('cloud-provider').value, endpoint: document.getElementById('cloud-endpoint').value.trim(), apiKey: document.getElementById('cloud-apikey').value.trim() };
+      localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudCfg));
+      if (cloudCfg.provider !== 'none' && cloudCfg.endpoint) await pushToCloud(false);
+      else updateCloudBadgeUI('idle');
+    }
+    async function pushToCloudNow() { await pushToCloud(false); }
+    function copyShareableCloudLink() {
+      if (cloudCfg.provider === 'none' || !cloudCfg.endpoint) return showToast('ابتدا اتصال ابری را تنظیم کنید.', 'error');
+      const link = `${window.location.origin}${window.location.pathname}?sync=${encodeURIComponent(btoa(JSON.stringify(cloudCfg)))}`;
+      const t = document.createElement('textarea'); t.value = link; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove();
+      showToast('لینک کپی شد.', 'success');
+    }
+    function saveAiConfig(e) {
+      e.preventDefault();
+      aiCfg = { endpoint: document.getElementById('ai-endpoint').value.trim(), model: document.getElementById('ai-model').value.trim() || 'gemini-2.5-flash' };
+      localStorage.setItem(AI_CFG_KEY, JSON.stringify(aiCfg));
+      showToast('تنظیمات هوش مصنوعی ذخیره شد.', 'success');
+    }
+
+    function renderAdminSettings() {
+      document.getElementById('set-brand-title').value = db.settings.brandTitle;
+      document.getElementById('set-brand-slogan').value = db.settings.brandSlogan;
+      document.getElementById('set-evaluator-name').value = db.settings.evaluatorName || 'سلمانپور';
+      const adm = db.users.find(u => u.role === 'admin');
+      if (adm) document.getElementById('set-admin-user').value = adm.username;
+      const students = db.users.filter(u => u.role === 'student');
+      document.getElementById('adm-full-gradebook').innerHTML = `<table class="w-full text-right text-xs"><thead><tr class="border-b"><th class="py-2 px-3">نام</th><th class="py-2 px-3">صندلی</th><th class="py-2 px-3">میانگین (از ۱۳)</th></tr></thead><tbody>${students.map(st => {
+        const subs = db.submissions.filter(s => s.studentId === st.id && s.status === 'graded');
+        const avg = subs.length ? (subs.reduce((a, s) => a + normalize13(s.totalScore + (s.bonusScore || 0), s.maxPoints), 0) / subs.length).toFixed(1) : '-';
+        return `<tr class="border-b border-slate-100 dark:border-slate-800"><td class="py-2 px-3 font-bold">${st.fullName}</td><td class="py-2 px-3">${st.seat || '-'}</td><td class="py-2 px-3 font-black text-indigo-600">${avg}</td></tr>`;
+      }).join('')}</tbody></table>`;
+    }
+    function saveSystemSettings(e) {
+      e.preventDefault();
+      db.settings.brandTitle = document.getElementById('set-brand-title').value.trim();
+      db.settings.brandSlogan = document.getElementById('set-brand-slogan').value.trim();
+      db.settings.evaluatorName = document.getElementById('set-evaluator-name').value.trim() || 'سلمانپور';
+      saveDB(true); applyBranding(); showToast('ذخیره شد.', 'success');
+    }
+    async function updateAdminCredentials(e) {
+      e.preventDefault();
+      const adm = db.users.find(u => u.role === 'admin'); if (!adm) return;
+      adm.username = document.getElementById('set-admin-user').value.trim().toLowerCase();
+      adm.passHash = await sha256(document.getElementById('set-admin-pass').value.trim());
+      saveDB(true); document.getElementById('set-admin-pass').value = ''; showToast('به‌روزرسانی شد.', 'success');
+    }
+    function exportBackupJSON() {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' }));
+      a.download = `baradaran3_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    }
+    function importBackupJSON(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        try {
+          const p = JSON.parse(ev.target.result);
+          if (p && p.users && p.worksheets) { db = p; saveDB(true); applyBranding(); openAdminPortal(); showToast('بازیابی شد.', 'success'); }
+        } catch { showToast('فایل نامعتبر است.', 'error'); }
+      };
+      r.readAsText(f);
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
