@@ -34,6 +34,14 @@
     ::-webkit-scrollbar { width: 7px; height: 7px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 9999px; }
+    .reader-paper {
+      background: linear-gradient(135deg, #fffdf9 0%, #f8fafc 100%);
+      box-shadow: inset -6px 0 18px rgba(15, 23, 42, 0.04), 0 12px 30px rgba(15, 23, 42, 0.06);
+    }
+    .dark .reader-paper {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      box-shadow: inset -6px 0 18px rgba(0, 0, 0, 0.25), 0 12px 30px rgba(0, 0, 0, 0.3);
+    }
     @media print {
       .no-print { display: none !important; }
       body { background: #ffffff !important; color: #000000 !important; }
@@ -158,7 +166,7 @@
             </div>
             <h2 class="text-2xl sm:text-3xl font-black">سلام <span id="stu-welcome-name">دانش‌آموز</span> عزیز!</h2>
             <p class="text-indigo-100 text-xs sm:text-sm max-w-xl leading-relaxed">
-              کاربرگ‌های آموزشی را در استودیوی حل تکمیل کن، در آزمایشگاه‌ها تمرین کن و شاخص‌های ۱۳ امتیازی را بررسی کن.
+              کاربرگ‌های آموزشی را در استودیوی حل تکمیل کن، در آزمایشگاه‌ها تمرین کن، کتاب‌خوانی کن و شاخص‌های ۱۳ امتیازی را بررسی کن.
             </p>
             <div id="stu-medals-row" class="flex flex-wrap gap-2 pt-1"></div>
           </div>
@@ -183,6 +191,9 @@
         <button onclick="switchStudentTab('worksheets')" id="stu-tab-btn-worksheets" class="px-4 py-2.5 rounded-2xl bg-indigo-600 text-white text-xs font-extrabold shadow-sm transition">
           کاربرگ‌های آموزشی و استودیوی حل
         </button>
+        <button onclick="switchStudentTab('reading')" id="stu-tab-btn-reading" class="px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-extrabold transition">
+          کتاب خوانی
+        </button>
         <button onclick="switchStudentTab('labs')" id="stu-tab-btn-labs" class="px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-extrabold transition">
           آزمایشگاه و شبیه‌سازهای سوم دبستان
         </button>
@@ -199,6 +210,71 @@
           </select>
         </div>
         <div id="stu-worksheets-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </div>
+
+      <div id="stu-tab-reading" class="hidden space-y-6">
+        <div id="reader-library-view" class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-xl font-black text-indigo-600 dark:text-indigo-400">قفسه کتاب خوانی</h3>
+              <p class="text-xs text-slate-500 mt-1">یکی از کتاب‌ها یا داستان‌های زیر را انتخاب کن تا در کتاب‌خوان مطالعه کنی.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2" id="reader-category-filters"></div>
+          </div>
+          <div id="reader-books-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </div>
+
+        <div id="reader-open-view" class="hidden space-y-4">
+          <div class="no-print flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4">
+            <button onclick="closeBookReader()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-extrabold">
+              بازگشت به قفسه کتاب‌ها
+            </button>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span class="font-bold text-slate-500">اندازه قلم:</span>
+              <button onclick="changeReaderFontSize(-2)" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 font-black" title="کوچک‌تر">آ-</button>
+              <button onclick="changeReaderFontSize(2)" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 font-black" title="بزرگ‌تر">آ+</button>
+              <button onclick="toggleReaderAudio()" id="reader-audio-btn" class="px-3.5 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-extrabold">
+                روخوانی صوتی
+              </button>
+              <button onclick="markBookAsRead()" id="reader-complete-btn" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold">
+                تمام کردم!
+              </button>
+            </div>
+          </div>
+
+          <div class="reader-paper rounded-3xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-10 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 dark:border-slate-800 pb-4">
+              <div>
+                <span id="reader-book-badge" class="px-3 py-1 rounded-xl bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 text-xs font-bold">داستان</span>
+                <h2 id="reader-book-title" class="text-2xl sm:text-3xl font-black mt-2">عنوان کتاب</h2>
+                <p id="reader-book-author" class="text-xs text-slate-500 mt-1">نویسنده:</p>
+              </div>
+              <div class="text-xs font-black px-4 py-2 rounded-2xl bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300">
+                صفحه <span id="reader-page-num">1</span> از <span id="reader-page-total">1</span>
+              </div>
+            </div>
+
+            <div id="reader-image-wrap" class="hidden">
+              <img id="reader-page-image" alt="تصویر کتاب" class="w-full max-h-96 object-contain rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white/70 dark:bg-slate-900/60 mx-auto" />
+            </div>
+
+            <div id="reader-page-body" class="min-h-[240px] leading-loose text-slate-800 dark:text-slate-100 text-justify whitespace-pre-line transition-all" style="font-size: 18px;"></div>
+
+            <div id="reader-moral-box" class="hidden p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs sm:text-sm font-bold text-emerald-800 dark:text-emerald-200"></div>
+
+            <div class="flex items-center justify-between gap-4 pt-4 border-t border-slate-200/80 dark:border-slate-800">
+              <button onclick="turnReaderPage(-1)" id="reader-prev-btn" class="px-5 py-2.5 rounded-2xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 text-xs font-extrabold disabled:opacity-40">
+                صفحه قبل
+              </button>
+              <div class="flex-1 max-w-xs h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                <div id="reader-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 100%"></div>
+              </div>
+              <button onclick="turnReaderPage(1)" id="reader-next-btn" class="px-5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold disabled:opacity-40">
+                صفحه بعد
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div id="stu-tab-labs" class="hidden space-y-6">
@@ -397,7 +473,7 @@
       <div class="rounded-3xl bg-gradient-to-l from-slate-900 via-indigo-950 to-slate-900 text-white p-6 sm:p-8 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <span class="px-3 py-1 rounded-full bg-indigo-500/30 border border-indigo-400/30 text-indigo-200 text-xs font-bold">پنل مدیریت • ارزیاب: سلمانپور</span>
-          <h2 class="text-2xl sm:text-3xl font-black mt-2">مدیریت کاربران، دروس، کاربرگ‌ها، هوش مصنوعی و فضای ابری</h2>
+          <h2 class="text-2xl sm:text-3xl font-black mt-2">مدیریت کاربران، دروس، کاربرگ‌ها، کتاب خوانی و فضای ابری</h2>
           <p class="text-slate-300 text-xs mt-1">مقیاس ارزیابی ۱۳ امتیازی • بدون بازخورد توصیفی و امضای آموزگار • کنترل صریح اجازه نمایش پاسخ</p>
         </div>
         <div class="flex flex-wrap gap-2">
@@ -418,6 +494,7 @@
         <button onclick="switchAdminTab('analytics')" id="adm-tab-btn-analytics" class="px-4 py-2.5 rounded-2xl bg-indigo-600 text-white text-xs font-extrabold">داشبورد تحلیلی</button>
         <button onclick="switchAdminTab('users')" id="adm-tab-btn-users" class="px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-extrabold">مدیریت کاربران و رمزها</button>
         <button onclick="switchAdminTab('subjects')" id="adm-tab-btn-subjects" class="px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-extrabold">مدیریت دروس</button>
+        <button onclick="switchAdminTab('books')" id="adm-tab-btn-books" class="px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-extrabold">مدیریت کتاب خوانی</button>
         <button onclick="switchAdminTab('builder')" id="adm-tab-btn-builder" class="px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-extrabold">کاربرگ‌ساز</button>
         <button onclick="switchAdminTab('grading')" id="adm-tab-btn-grading" class="px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-extrabold relative">
           صندوق تصحیح و AI
@@ -525,6 +602,60 @@
           <div class="lg:col-span-2 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
             <h3 class="font-black text-base">دروس فعال</h3>
             <div id="adm-subjects-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="adm-tab-books" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4 h-fit">
+            <h3 class="font-black text-base text-amber-600 dark:text-amber-400">افزودن کتاب یا داستان جدید</h3>
+            <form onsubmit="addNewBook(event)" class="space-y-3 text-xs">
+              <div>
+                <label class="block font-bold mb-1">عنوان کتاب / داستان *</label>
+                <input type="text" id="bk-title" required placeholder="مثلاً: ماجرای جالب در کلاس" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block font-bold mb-1">دسته‌بندی</label>
+                  <select id="bk-category" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+                    <option value="داستان">داستان</option>
+                    <option value="علمی">علمی</option>
+                    <option value="اخلاقی">اخلاقی</option>
+                    <option value="شعر">شعر</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-bold mb-1">آیکون</label>
+                  <input type="text" id="bk-icon" value="📖" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-center text-lg" />
+                </div>
+              </div>
+              <div>
+                <label class="block font-bold mb-1">نویسنده / گردآورنده</label>
+                <input type="text" id="bk-author" value="آموزش های حرفه ای" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+              </div>
+              <div>
+                <label class="block font-bold mb-1">متن کتاب (برای صفحه‌بندی بین صفحات --- بگذارید) *</label>
+                <textarea id="bk-content" rows="6" required placeholder="متن صفحه اول...&#10;---&#10;متن صفحه دوم..." class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"></textarea>
+              </div>
+              <div>
+                <label class="block font-bold mb-1">پیام یا نکته آموزشی (اختیاری)</label>
+                <input type="text" id="bk-moral" placeholder="مثلاً: با همکاری کارها آسان‌تر می‌شود." class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+              </div>
+              <div>
+                <label class="block font-bold mb-1">تصویر جلد / صفحه کتاب (اختیاری - یک عکس)</label>
+                <input type="file" id="bk-image" accept="image/*" onchange="previewBookImage(event)" class="w-full p-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[11px]" />
+                <div id="bk-image-preview-wrap" class="hidden mt-2 relative">
+                  <img id="bk-image-preview" alt="پیش‌نمایش عکس کتاب" class="w-full h-36 object-cover rounded-xl border border-slate-200 dark:border-slate-700" />
+                  <button type="button" onclick="clearBookImagePreview()" class="mt-1.5 px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-[11px] font-bold">حذف عکس</button>
+                </div>
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold">انتشار در قفسه کتاب خوانی</button>
+            </form>
+          </div>
+          <div class="lg:col-span-2 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+            <h3 class="font-black text-base">کتاب‌های موجود در کتاب‌خوان</h3>
+            <div id="adm-books-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
           </div>
         </div>
       </div>
@@ -712,6 +843,51 @@
     const SESSION_KEY = 'bks3_active_session_v3';
     const DEFAULT_ADMIN_HASH = '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4';
 
+    const DEFAULT_BOOKS = [
+      {
+        id: 'bk_changiz_1',
+        title: 'آقا چنگیز و راز کتابخانه',
+        author: 'آموزش های حرفه ای',
+        category: 'داستان',
+        icon: '📚',
+        moral: 'کتاب خواندن به ما کمک می‌کند در حل مسئله‌ها و امتحان‌ها سریع‌تر و دقیق‌تر فکر کنیم.',
+        coverImage: '',
+        pages: [
+          'یک روز صبح، آقا چنگیز وارد کتابخانه مدرسه شد و یک کتاب قدیمی و براق پیدا کرد. روی جلد کتاب نوشته بود: «راز یادگیری سریع».',
+          'آقا چنگیز با تعجب کتاب را باز کرد. در صفحه اول نوشته شده بود: «هر کس روزی ده دقیقه کتاب بخواند و بعد تمرین کند، هیچ‌وقت در کلاس جا نمی‌ماند!»',
+          'او از آن روز هر عصر یک داستان کوتاه می‌خواند، کلمه‌های مهم را یادداشت می‌کرد و کم‌کم در همه درس‌ها از جمله فارسی و ریاضی پیشرفت زیادی کرد.'
+        ]
+      },
+      {
+        id: 'bk_water_cycle',
+        title: 'سفر یک قطره آب',
+        author: 'علوم سوم دبستان',
+        category: 'علمی',
+        icon: '💧',
+        moral: 'چرخه آب در طبیعت باعث می‌شود همیشه باران و آب شیرین داشته باشیم.',
+        coverImage: '',
+        pages: [
+          'من یک قطره آب کوچک در دریا بودم. یک روز خورشید با گرمای مهربانش به من تابید و من سبک شدم و مثل بخار به سمت آسمان بالا رفتم. به این کار «تبخیر» می‌گویند.',
+          'در بالای آسمان هوا سرد بود. من و دوست‌هایم به هم چسبیدیم و یک ابر سفید و بزرگ ساختیم. به این مرحله «میعان» می‌گویند.',
+          'وقتی ابر سنگین شد، دوباره به شکل باران روی کوه‌ها و دشت‌ها باریدم و از راه رودخانه به خانه اصلی‌ام یعنی دریا برگشتم!'
+        ]
+      },
+      {
+        id: 'bk_cooperation',
+        title: 'قدرت همکاری در کلاس',
+        author: 'داستانک اخلاقی',
+        category: 'اخلاقی',
+        icon: '🤝',
+        moral: 'وقتی با دوستانمان همکاری کنیم، کارهای بزرگ خیلی زود و زیبا انجام می‌شوند.',
+        coverImage: '',
+        pages: [
+          'روز چهارشنبه معلم به بچه‌ها گفت: «می‌خواهیم روزنامه دیواری کلاس را تا آخر زنگ آماده کنیم.» هر کدام از بچه‌ها اول می‌خواستند کار را به تنهایی انجام دهند.',
+          'چند دقیقه گذشت و هیچ‌چیز آماده نشده بود. این‌جا بود که یکی از دانش‌آموزان پیشنهاد داد کارها را تقسیم کنند: یک نفر بنویسد، یک نفر نقاشی بکشد و یک نفر برش بزند.',
+          'با همکاری هم، روزنامه دیواری نه تنها زودتر آماده شد، بلکه بهترین روزنامه دیواری مدرسه هم شد!'
+        ]
+      }
+    ];
+
     const DEFAULT_DB = {
       updatedAt: 1700000000000,
       settings: {
@@ -727,6 +903,8 @@
         { id: 'sub_farsi', title: 'فارسی سوم دبستان', icon: '📖', color: 'amber', desc: 'هم‌خانواده، هم‌معنی، مخالف، مفرد و جمع، املا' },
         { id: 'sub_science', title: 'علوم تجربی سوم دبستان', icon: '🔬', color: 'emerald', desc: 'مواد و تغییر حالت‌ها، چرخه آب، نیرو و ایمنی' }
       ],
+      books: DEFAULT_BOOKS,
+      readingProgress: {},
       worksheets: [
         {
           id: 'ws_math_2',
@@ -783,6 +961,13 @@
     let solverSecondsLeft = 0;
     let selectedSubjectFilter = 'all';
     let lastFocusedInput = null;
+
+    let selectedBookCategory = 'all';
+    let activeBook = null;
+    let activeBookPage = 0;
+    let readerFontSize = 18;
+    let isReadingAudio = false;
+    let uploadedBookImageData = '';
 
     let canvas, ctx, isDrawing = false, canvasTool = 'pen', canvasZoom = 1, canvasHistory = [], canvasRedo = [], uploadedPhotoData = '';
 
@@ -847,6 +1032,7 @@
         if (remote && remote.users && remote.worksheets) {
           if (!db || (remote.updatedAt || 0) >= (db.updatedAt || 0)) {
             db = remote;
+            ensureBookCollections();
             localStorage.setItem(DB_KEY, JSON.stringify(db));
             applyBranding();
           }
@@ -888,6 +1074,11 @@
       if (ok && currentUser) currentUser.role === 'admin' ? openAdminPortal() : openStudentPortal();
     }
 
+    function ensureBookCollections() {
+      if (!db.books || !Array.isArray(db.books)) db.books = JSON.parse(JSON.stringify(DEFAULT_BOOKS));
+      if (!db.readingProgress || typeof db.readingProgress !== 'object') db.readingProgress = {};
+    }
+
     async function initApp() {
       if (localStorage.getItem('bks3_theme') === 'dark') document.documentElement.classList.add('dark');
       loadConfigs();
@@ -896,6 +1087,7 @@
         db = JSON.parse(JSON.stringify(DEFAULT_DB));
         localStorage.setItem(DB_KEY, JSON.stringify(db));
       }
+      ensureBookCollections();
       await pullFromCloud(true);
       applyBranding();
       checkSavedSession();
@@ -940,6 +1132,7 @@
       inp.type = inp.type === 'password' ? 'text' : 'password';
     }
     function switchView(id) {
+      stopReaderAudio();
       ['view-login', 'view-student', 'view-solver', 'view-admin'].forEach(v => document.getElementById(v).classList.add('hidden'));
       document.getElementById(id).classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -989,6 +1182,7 @@
     }
 
     function logoutUser() {
+      stopReaderAudio();
       if (solverTimer) clearInterval(solverTimer);
       currentUser = null;
       localStorage.removeItem(SESSION_KEY);
@@ -1017,10 +1211,12 @@
       }));
       document.getElementById('stu-streak-badge').textContent = `تداوم: ${uniqueWeeks.size} هفته`;
 
+      const readList = db.readingProgress?.[currentUser.id] || [];
       const medals = [];
       if (mySubs.length >= 1) medals.push('تحویل فعال');
       if (graded.some(s => normalize13(s.totalScore + (s.bonusScore || 0), s.maxPoints) >= 12)) medals.push('دقت بالا');
       if (uniqueWeeks.size >= 2) medals.push('تداوم هفتگی');
+      if (readList.length >= 1) medals.push('کتاب‌خوان');
       document.getElementById('stu-medals-row').innerHTML = medals.map(m => `<span class="px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-bold">${m}</span>`).join('');
 
       if (graded.length > 0) {
@@ -1032,18 +1228,175 @@
 
       renderStudentFilters();
       renderStudentWorksheets();
+      renderReaderLibrary();
       renderPV4();
       updateClock24Visual();
     }
 
     function switchStudentTab(tab) {
-      ['worksheets', 'labs', 'report'].forEach(t => {
+      stopReaderAudio();
+      ['worksheets', 'reading', 'labs', 'report'].forEach(t => {
         document.getElementById(`stu-tab-${t}`).classList.toggle('hidden', t !== tab);
         document.getElementById(`stu-tab-btn-${t}`).className = t === tab
           ? 'px-4 py-2.5 rounded-2xl bg-indigo-600 text-white text-xs font-extrabold shadow-sm transition'
           : 'px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-extrabold transition';
       });
+      if (tab === 'reading') { closeBookReader(); renderReaderLibrary(); }
       if (tab === 'report') renderStudentReportCard();
+    }
+
+    function renderReaderLibrary() {
+      ensureBookCollections();
+      const categories = ['all', ...new Set(db.books.map(b => b.category || 'داستان'))];
+      document.getElementById('reader-category-filters').innerHTML = categories.map(cat => `
+        <button onclick="setBookCategory('${cat}')" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold ${selectedBookCategory === cat ? 'bg-indigo-600 text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800'}">
+          ${cat === 'all' ? `همه (${db.books.length})` : cat}
+        </button>
+      `).join('');
+
+      const readList = db.readingProgress?.[currentUser?.id] || [];
+      const list = db.books.filter(b => selectedBookCategory === 'all' || b.category === selectedBookCategory);
+      const grid = document.getElementById('reader-books-grid');
+      grid.innerHTML = list.length ? list.map(bk => {
+        const isDone = readList.includes(bk.id);
+        const pageCount = Array.isArray(bk.pages) ? bk.pages.length : 1;
+        return `
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between space-y-4">
+            <div class="space-y-2.5">
+              ${bk.coverImage ? `<img src="${bk.coverImage}" alt="${bk.title}" class="w-full h-36 object-cover rounded-2xl border border-slate-200/70 dark:border-slate-800" />` : ''}
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 text-[11px] font-bold">${bk.icon || '📖'} ${bk.category || 'داستان'}</span>
+                ${isDone ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[11px] font-extrabold">خوانده شده ✓</span>` : `<span class="text-[11px] text-slate-400 font-bold">${pageCount} صفحه</span>`}
+              </div>
+              <h4 class="font-black text-base">${bk.title}</h4>
+              <p class="text-xs text-slate-500">نویسنده: ${bk.author || 'آموزش های حرفه ای'}</p>
+            </div>
+            <button onclick="openBookReader('${bk.id}')" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">
+              ${isDone ? 'دوباره بخوان' : 'شروع مطالعه'}
+            </button>
+          </div>
+        `;
+      }).join('') : `<p class="text-xs text-slate-400 col-span-full text-center py-8">در این دسته کتابی ثبت نشده است.</p>`;
+    }
+
+    function setBookCategory(cat) {
+      selectedBookCategory = cat;
+      renderReaderLibrary();
+    }
+
+    function openBookReader(bookId) {
+      const bk = db.books.find(b => b.id === bookId);
+      if (!bk) return;
+      activeBook = bk;
+      activeBookPage = 0;
+      document.getElementById('reader-library-view').classList.add('hidden');
+      document.getElementById('reader-open-view').classList.remove('hidden');
+      renderReaderPage();
+    }
+
+    function closeBookReader() {
+      stopReaderAudio();
+      activeBook = null;
+      document.getElementById('reader-open-view').classList.add('hidden');
+      document.getElementById('reader-library-view').classList.remove('hidden');
+    }
+
+    function renderReaderPage() {
+      if (!activeBook) return;
+      const pages = Array.isArray(activeBook.pages) && activeBook.pages.length ? activeBook.pages : [''];
+      const total = pages.length;
+      document.getElementById('reader-book-badge').textContent = `${activeBook.icon || '📖'} ${activeBook.category || 'داستان'}`;
+      document.getElementById('reader-book-title').textContent = activeBook.title;
+      document.getElementById('reader-book-author').textContent = `نویسنده: ${activeBook.author || 'آموزش های حرفه ای'}`;
+      document.getElementById('reader-page-num').textContent = activeBookPage + 1;
+      document.getElementById('reader-page-total').textContent = total;
+
+      const imgWrap = document.getElementById('reader-image-wrap');
+      const imgEl = document.getElementById('reader-page-image');
+      if (activeBook.coverImage && activeBookPage === 0) {
+        imgEl.src = activeBook.coverImage;
+        imgWrap.classList.remove('hidden');
+      } else {
+        imgWrap.classList.add('hidden');
+        imgEl.src = '';
+      }
+
+      const body = document.getElementById('reader-page-body');
+      body.textContent = pages[activeBookPage];
+      body.style.fontSize = `${readerFontSize}px`;
+
+      const moralBox = document.getElementById('reader-moral-box');
+      if (activeBookPage === total - 1 && activeBook.moral) {
+        moralBox.textContent = `نکته آموزشی: ${activeBook.moral}`;
+        moralBox.classList.remove('hidden');
+      } else {
+        moralBox.classList.add('hidden');
+      }
+
+      document.getElementById('reader-prev-btn').disabled = activeBookPage <= 0;
+      document.getElementById('reader-next-btn').disabled = activeBookPage >= total - 1;
+      document.getElementById('reader-progress-bar').style.width = `${Math.round(((activeBookPage + 1) / total) * 100)}%`;
+
+      const readList = db.readingProgress?.[currentUser?.id] || [];
+      const doneBtn = document.getElementById('reader-complete-btn');
+      if (readList.includes(activeBook.id)) {
+        doneBtn.textContent = 'خوانده شده ✓';
+        doneBtn.className = 'px-3.5 py-2 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-extrabold';
+      } else {
+        doneBtn.textContent = 'تمام کردم!';
+        doneBtn.className = 'px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold';
+      }
+    }
+
+    function turnReaderPage(delta) {
+      if (!activeBook) return;
+      stopReaderAudio();
+      const total = activeBook.pages.length;
+      activeBookPage = Math.max(0, Math.min(total - 1, activeBookPage + delta));
+      renderReaderPage();
+    }
+
+    function changeReaderFontSize(delta) {
+      readerFontSize = Math.max(14, Math.min(30, readerFontSize + delta));
+      document.getElementById('reader-page-body').style.fontSize = `${readerFontSize}px`;
+    }
+
+    function toggleReaderAudio() {
+      if (isReadingAudio) { stopReaderAudio(); return; }
+      if (!activeBook || !('speechSynthesis' in window)) {
+        showToast('مرورگر شما از روخوانی صوتی پشتیبانی نمی‌کند.', 'info');
+        return;
+      }
+      const txt = activeBook.pages[activeBookPage] || '';
+      const utter = new SpeechSynthesisUtterance(txt);
+      utter.lang = 'fa-IR';
+      utter.rate = 0.92;
+      utter.onend = () => stopReaderAudio();
+      utter.onerror = () => stopReaderAudio();
+      isReadingAudio = true;
+      document.getElementById('reader-audio-btn').textContent = 'توقف صدا';
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(utter);
+    }
+
+    function stopReaderAudio() {
+      isReadingAudio = false;
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      const btn = document.getElementById('reader-audio-btn');
+      if (btn) btn.textContent = 'روخوانی صوتی';
+    }
+
+    function markBookAsRead() {
+      if (!activeBook || !currentUser) return;
+      ensureBookCollections();
+      if (!db.readingProgress[currentUser.id]) db.readingProgress[currentUser.id] = [];
+      if (!db.readingProgress[currentUser.id].includes(activeBook.id)) {
+        db.readingProgress[currentUser.id].push(activeBook.id);
+        saveDB(true);
+        showToast('آفرین! مطالعه این کتاب ثبت شد.', 'success');
+      }
+      renderReaderPage();
+      renderReaderLibrary();
     }
 
     function renderStudentFilters() {
@@ -1429,7 +1782,7 @@
     }
 
     function switchAdminTab(tab) {
-      ['analytics', 'users', 'subjects', 'builder', 'grading', 'cloud', 'settings'].forEach(t => {
+      ['analytics', 'users', 'subjects', 'books', 'builder', 'grading', 'cloud', 'settings'].forEach(t => {
         document.getElementById(`adm-tab-${t}`).classList.toggle('hidden', t !== tab);
         document.getElementById(`adm-tab-btn-${t}`).className = t === tab
           ? 'px-4 py-2.5 rounded-2xl bg-indigo-600 text-white text-xs font-extrabold'
@@ -1438,6 +1791,7 @@
       if (tab === 'analytics') renderAdminAnalytics();
       if (tab === 'users') renderAdminUsers();
       if (tab === 'subjects') renderAdminSubjects();
+      if (tab === 'books') renderAdminBooks();
       if (tab === 'builder') renderAdminBuilder();
       if (tab === 'grading') renderAdminGradingList();
       if (tab === 'cloud') renderAdminCloudTab();
@@ -1550,6 +1904,86 @@
     }
     function deleteSubject(id) {
       openConfirmModal('حذف درس', 'این درس حذف شود؟', () => { db.subjects = db.subjects.filter(s => s.id !== id); saveDB(true); renderAdminSubjects(); });
+    }
+
+    function previewBookImage(e) {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      if (f.size > 2 * 1024 * 1024) {
+        showToast('حجم عکس باید کمتر از ۲ مگابایت باشد.', 'error');
+        e.target.value = '';
+        return;
+      }
+      const r = new FileReader();
+      r.onload = ev => {
+        uploadedBookImageData = ev.target.result || '';
+        const img = document.getElementById('bk-image-preview');
+        const wrap = document.getElementById('bk-image-preview-wrap');
+        if (img && wrap && uploadedBookImageData) {
+          img.src = uploadedBookImageData;
+          wrap.classList.remove('hidden');
+        }
+      };
+      r.readAsDataURL(f);
+    }
+
+    function clearBookImagePreview() {
+      uploadedBookImageData = '';
+      const inp = document.getElementById('bk-image');
+      const wrap = document.getElementById('bk-image-preview-wrap');
+      const img = document.getElementById('bk-image-preview');
+      if (inp) inp.value = '';
+      if (img) img.src = '';
+      if (wrap) wrap.classList.add('hidden');
+    }
+
+    function renderAdminBooks() {
+      ensureBookCollections();
+      document.getElementById('adm-books-list').innerHTML = db.books.length ? db.books.map(bk => `
+        <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex justify-between items-start gap-2 bg-slate-50/50 dark:bg-slate-800/30">
+          <div class="flex items-start gap-3">
+            ${bk.coverImage ? `<img src="${bk.coverImage}" alt="${bk.title}" class="w-12 h-12 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0" />` : ''}
+            <div>
+              <div class="font-black text-base">${bk.icon || '📖'} ${bk.title}</div>
+              <p class="text-xs text-slate-500 mt-1">${bk.category} • ${bk.author || 'آموزش های حرفه ای'} • ${Array.isArray(bk.pages) ? bk.pages.length : 1} صفحه</p>
+            </div>
+          </div>
+          <button onclick="deleteBook('${bk.id}')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold">حذف</button>
+        </div>
+      `).join('') : `<p class="text-xs text-slate-400">کتابی ثبت نشده است.</p>`;
+    }
+
+    function addNewBook(e) {
+      e.preventDefault();
+      ensureBookCollections();
+      const raw = document.getElementById('bk-content').value.trim();
+      const pages = raw.split(/\n?---\n?/).map(p => p.trim()).filter(Boolean);
+      if (!pages.length) return showToast('متن کتاب را وارد کنید.', 'error');
+      db.books.unshift({
+        id: 'bk_' + Date.now(),
+        title: document.getElementById('bk-title').value.trim(),
+        category: document.getElementById('bk-category').value,
+        icon: document.getElementById('bk-icon').value.trim() || '📖',
+        author: document.getElementById('bk-author').value.trim() || 'آموزش های حرفه ای',
+        moral: document.getElementById('bk-moral').value.trim(),
+        coverImage: uploadedBookImageData,
+        pages
+      });
+      saveDB(true);
+      document.getElementById('bk-title').value = '';
+      document.getElementById('bk-content').value = '';
+      document.getElementById('bk-moral').value = '';
+      clearBookImagePreview();
+      renderAdminBooks();
+      showToast('کتاب به قفسه کتاب خوانی اضافه شد.', 'success');
+    }
+
+    function deleteBook(id) {
+      openConfirmModal('حذف کتاب', 'این کتاب از قفسه کتاب خوانی حذف شود؟', () => {
+        db.books = db.books.filter(b => b.id !== id);
+        saveDB(true);
+        renderAdminBooks();
+      });
     }
 
     let builderQuestions = [];
@@ -1771,7 +2205,7 @@
       r.onload = ev => {
         try {
           const p = JSON.parse(ev.target.result);
-          if (p && p.users && p.worksheets) { db = p; saveDB(true); applyBranding(); openAdminPortal(); showToast('بازیابی شد.', 'success'); }
+          if (p && p.users && p.worksheets) { db = p; ensureBookCollections(); saveDB(true); applyBranding(); openAdminPortal(); showToast('بازیابی شد.', 'success'); }
         } catch { showToast('فایل نامعتبر است.', 'error'); }
       };
       r.readAsText(f);
