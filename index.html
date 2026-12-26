@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>سامانه آموزشی برادران کلاس سومی | آموزش های حرفه ای</title>
+  <title>سامانه آموزشی برادران کلاس سوم</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/appwrite@16.0.2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -88,9 +89,9 @@
       </div>
 
       <div class="flex items-center gap-2 sm:gap-2.5">
-        <button id="cloud-status-pill" onclick="manualCloudSync()" title="وضعیت همگام‌سازی ابری و هاست" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-extrabold text-slate-600 dark:text-slate-300 hover:border-indigo-400 transition">
+        <button id="cloud-status-pill" onclick="manualCloudSync()" title="وضعیت همگام‌سازی Appwrite" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-extrabold text-slate-600 dark:text-slate-300 hover:border-indigo-400 transition">
           <span id="cloud-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
-          <span id="cloud-status-text" class="hidden sm:inline">حالت محلی</span>
+          <span id="cloud-status-text" class="hidden sm:inline">در حال بررسی...</span>
         </button>
 
         <div id="header-session-badge" class="hidden items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/70 border border-indigo-200/70 dark:border-indigo-800/70 text-xs font-bold text-indigo-700 dark:text-indigo-300">
@@ -150,7 +151,7 @@
 
         <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
           <span>SHA-256</span>
-          <span>ورود اختصاصی</span>
+          <span>Appwrite Cloud</span>
         </div>
       </div>
     </section>
@@ -196,6 +197,9 @@
         </button>
         <button onclick="switchStudentTab('labs')" id="stu-tab-btn-labs" class="px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-extrabold transition">
           آزمایشگاه و شبیه‌سازهای سوم دبستان
+        </button>
+        <button onclick="switchStudentTab('leaderboard')" id="stu-tab-btn-leaderboard" class="px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-extrabold transition">
+          جدول امتیازات کلاس
         </button>
         <button onclick="switchStudentTab('report')" id="stu-tab-btn-report" class="px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-extrabold transition">
           گزارش تحلیلی ۱۳ امتیازی
@@ -390,6 +394,23 @@
         </div>
       </div>
 
+      <div id="stu-tab-leaderboard" class="hidden space-y-5">
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 space-y-4 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-xl font-black text-indigo-600 dark:text-indigo-400">جدول امتیازات آنلاین کلاس (Appwrite)</h3>
+              <p class="text-xs text-slate-500 mt-1">برترین امتیازهای ثبت‌شده در سرور ابری</p>
+            </div>
+            <button onclick="loadAppwriteLeaderboard()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">
+              به‌روزرسانی جدول
+            </button>
+          </div>
+          <div id="stu-appwrite-leaderboard" class="space-y-2.5 text-xs">
+            <p class="text-slate-400 py-6 text-center">در حال بارگذاری امتیازها...</p>
+          </div>
+        </div>
+      </div>
+
       <div id="stu-tab-report" class="hidden space-y-5">
         <div class="no-print flex justify-end">
           <button onclick="window.print()" class="px-5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-md">
@@ -473,7 +494,7 @@
       <div class="rounded-3xl bg-gradient-to-l from-slate-900 via-indigo-950 to-slate-900 text-white p-6 sm:p-8 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <span class="px-3 py-1 rounded-full bg-indigo-500/30 border border-indigo-400/30 text-indigo-200 text-xs font-bold">پنل مدیریت • ارزیاب: سلمانپور</span>
-          <h2 class="text-2xl sm:text-3xl font-black mt-2">مدیریت کاربران، دروس، کاربرگ‌ها، کتاب خوانی و فضای ابری</h2>
+          <h2 class="text-2xl sm:text-3xl font-black mt-2">مدیریت کاربران، دروس، کاربرگ‌ها، کتاب خوانی و Appwrite</h2>
           <p class="text-slate-300 text-xs mt-1">مقیاس ارزیابی ۱۳ امتیازی • بدون بازخورد توصیفی و امضای آموزگار • کنترل صریح اجازه نمایش پاسخ</p>
         </div>
         <div class="flex flex-wrap gap-2">
@@ -512,7 +533,10 @@
             <div id="adm-subject-chart" class="space-y-4"></div>
           </div>
           <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
-            <h3 class="font-black text-base">رتبه‌بندی دانش‌آموزان کلاس سوم</h3>
+            <div class="flex items-center justify-between">
+              <h3 class="font-black text-base">رتبه‌بندی دانش‌آموزان کلاس سوم</h3>
+              <button onclick="loadAppwriteLeaderboard('adm-leaderboard')" class="text-xs font-bold text-indigo-600">به‌روزرسانی از Appwrite</button>
+            </div>
             <div id="adm-leaderboard" class="space-y-2.5"></div>
           </div>
         </div>
@@ -737,28 +761,30 @@
       <div id="adm-tab-cloud" class="hidden space-y-6">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
-            <h3 class="font-black text-base text-indigo-600 dark:text-indigo-400">اتصال ابری (Firebase RTDB / JSONBin)</h3>
-            <form onsubmit="saveCloudConfig(event)" class="space-y-3 text-xs">
+            <h3 class="font-black text-base text-indigo-600 dark:text-indigo-400">تغییر شناسه‌های Appwrite Cloud</h3>
+            <form onsubmit="saveAppwriteConfig(event)" class="space-y-3 text-xs">
               <div>
-                <label class="block font-bold mb-1">سرویس ابری</label>
-                <select id="cloud-provider" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold">
-                  <option value="none">غیرفعال (فقط محلی)</option>
-                  <option value="firebase">Firebase Realtime Database</option>
-                  <option value="jsonbin">JSONBin.io</option>
-                </select>
+                <label class="block font-bold mb-1">Endpoint *</label>
+                <input type="url" id="aw-endpoint" required dir="ltr" placeholder="https://fra.cloud.appwrite.io/v1" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-left font-mono" />
               </div>
               <div>
-                <label class="block font-bold mb-1">Endpoint URL</label>
-                <input type="url" id="cloud-endpoint" dir="ltr" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-left font-mono" />
+                <label class="block font-bold mb-1">Project ID *</label>
+                <input type="text" id="aw-project" required dir="ltr" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-left font-mono" />
               </div>
-              <div>
-                <label class="block font-bold mb-1">API Key (اختیاری)</label>
-                <input type="password" id="cloud-apikey" dir="ltr" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-left font-mono" />
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div>
+                  <label class="block font-bold mb-1">Database ID *</label>
+                  <input type="text" id="aw-db" required dir="ltr" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-left font-mono" />
+                </div>
+                <div>
+                  <label class="block font-bold mb-1">Table ID (جدول امتیازات) *</label>
+                  <input type="text" id="aw-table" required dir="ltr" placeholder="scores" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-left font-mono" />
+                </div>
               </div>
-              <div class="flex flex-wrap gap-2 pt-1">
-                <button type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white font-extrabold">ذخیره و تست</button>
-                <button type="button" onclick="pushToCloudNow()" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white font-extrabold">ارسال به ابر</button>
-                <button type="button" onclick="copyShareableCloudLink()" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 font-extrabold">کپی لینک همگام‌سازی</button>
+              <div class="flex flex-wrap gap-2 pt-2">
+                <button type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold">ذخیره و اعمال</button>
+                <button type="button" onclick="testAppwriteConnection()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold">تست اتصال و خواندن جدول</button>
+                <button type="button" onclick="resetAppwriteConfig()" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 font-extrabold">بازنشانی به پیش‌فرض</button>
               </div>
             </form>
           </div>
@@ -837,8 +863,144 @@
   </footer>
 
   <script>
+    const AW_CFG_KEY = 'bks3_appwrite_cfg_v1';
+    const DEFAULT_AW_CFG = {
+      endpoint: 'https://fra.cloud.appwrite.io/v1',
+      project: '6b2eb6150000945eb934',
+      db: '6b2eb63c002c6f7a8883',
+      table: 'scores'
+    };
+
+    let awCfg = { ...DEFAULT_AW_CFG };
+    let awClient = null;
+    let awDatabases = null;
+
+    function rebuildAppwriteClient() {
+      awClient = null;
+      awDatabases = null;
+      try {
+        if (window.Appwrite && awCfg.endpoint && awCfg.project) {
+          awClient = new Appwrite.Client()
+            .setEndpoint(awCfg.endpoint)
+            .setProject(awCfg.project);
+          awDatabases = new Appwrite.Databases(awClient);
+        }
+      } catch {}
+    }
+
+    function loadAppwriteConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(AW_CFG_KEY));
+        if (saved && typeof saved === 'object') {
+          awCfg = { ...DEFAULT_AW_CFG, ...saved };
+        }
+      } catch {}
+      rebuildAppwriteClient();
+    }
+
+    function fillAppwriteForm() {
+      const ep = document.getElementById('aw-endpoint');
+      const pr = document.getElementById('aw-project');
+      const dbInp = document.getElementById('aw-db');
+      const tb = document.getElementById('aw-table');
+      if (ep) ep.value = awCfg.endpoint || '';
+      if (pr) pr.value = awCfg.project || '';
+      if (dbInp) dbInp.value = awCfg.db || '';
+      if (tb) tb.value = awCfg.table || '';
+    }
+
+    function saveAppwriteConfig(e) {
+      e.preventDefault();
+      awCfg = {
+        endpoint: (document.getElementById('aw-endpoint').value || '').trim().replace(/\/+$/, ''),
+        project: (document.getElementById('aw-project').value || '').trim(),
+        db: (document.getElementById('aw-db').value || '').trim(),
+        table: (document.getElementById('aw-table').value || '').trim()
+      };
+      localStorage.setItem(AW_CFG_KEY, JSON.stringify(awCfg));
+      rebuildAppwriteClient();
+      updateCloudBadgeUI('idle');
+      showToast('شناسه‌های Appwrite ذخیره و اعمال شدند.', 'success');
+      if (currentUser?.role === 'admin') loadAppwriteLeaderboard('adm-leaderboard');
+      else if (currentUser) loadAppwriteLeaderboard('stu-appwrite-leaderboard');
+    }
+
+    function resetAppwriteConfig() {
+      awCfg = { ...DEFAULT_AW_CFG };
+      localStorage.setItem(AW_CFG_KEY, JSON.stringify(awCfg));
+      rebuildAppwriteClient();
+      fillAppwriteForm();
+      updateCloudBadgeUI('idle');
+      showToast('تنظیمات Appwrite به حالت پیش‌فرض برگشت.', 'info');
+    }
+
+    async function saveScoreToAppwrite(studentName, lessonId, score) {
+      if (!awDatabases) return false;
+      try {
+        await awDatabases.createDocument(
+          awCfg.db,
+          awCfg.table,
+          Appwrite.ID.unique(),
+          {
+            student_name: String(studentName || '').trim().slice(0, 128),
+            lesson_id: String(lessonId || '').trim().slice(0, 64),
+            score: Number.isFinite(Number(score)) ? Math.round(Number(score)) : 0,
+            created_at: new Date().toISOString().slice(0, 40)
+          }
+        );
+        updateCloudBadgeUI('connected');
+        return true;
+      } catch {
+        updateCloudBadgeUI('error');
+        return false;
+      }
+    }
+
+    async function loadAppwriteLeaderboard(containerId = 'stu-appwrite-leaderboard') {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      if (!awDatabases) {
+        box.innerHTML = `<p class="text-rose-500 py-4 text-center">کتابخانه Appwrite بارگذاری نشد.</p>`;
+        return;
+      }
+      box.innerHTML = `<p class="text-slate-400 py-4 text-center">در حال دریافت امتیازها از Appwrite...</p>`;
+      try {
+        const res = await awDatabases.listDocuments(awCfg.db, awCfg.table, [
+          Appwrite.Query.orderDesc('score'),
+          Appwrite.Query.limit(20)
+        ]);
+        const docs = res.documents || [];
+        updateCloudBadgeUI('connected');
+        box.innerHTML = docs.length ? docs.map((row, i) => `
+          <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center font-black">${i + 1}</span>
+              <span class="font-black">${row.student_name || 'دانش‌آموز'}</span>
+              <span class="text-[11px] text-slate-400">(${row.lesson_id || '-'})</span>
+            </div>
+            <span class="font-black text-emerald-600">${row.score ?? 0}</span>
+          </div>
+        `).join('') : `<p class="text-slate-400 py-4 text-center">هنوز امتیازی در Appwrite ثبت نشده است.</p>`;
+      } catch {
+        updateCloudBadgeUI('error');
+        box.innerHTML = `<p class="text-rose-500 py-4 text-center">خطا در ارتباط با Appwrite (شناسه‌ها یا مجوز جدول را بررسی کنید).</p>`;
+      }
+    }
+
+    async function testAppwriteConnection() {
+      if (!awDatabases) return showToast('SDK بارگذاری نشده است.', 'error');
+      updateCloudBadgeUI('syncing');
+      try {
+        await awDatabases.listDocuments(awCfg.db, awCfg.table, [Appwrite.Query.limit(1)]);
+        updateCloudBadgeUI('connected');
+        showToast('اتصال به Appwrite Cloud برقرار است.', 'success');
+      } catch {
+        updateCloudBadgeUI('error');
+        showToast('خطا در اتصال به Appwrite Cloud.', 'error');
+      }
+    }
+
     const DB_KEY = 'bks3_secure_db_v3';
-    const CLOUD_CFG_KEY = 'bks3_cloud_cfg_v3';
     const AI_CFG_KEY = 'bks3_ai_cfg_v3';
     const SESSION_KEY = 'bks3_active_session_v3';
     const DEFAULT_ADMIN_HASH = '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4';
@@ -953,7 +1115,6 @@
     };
 
     let db = null;
-    let cloudCfg = { provider: 'none', endpoint: '', apiKey: '' };
     let aiCfg = { endpoint: '', model: 'gemini-2.5-flash' };
     let currentUser = null;
     let activeWorksheet = null;
@@ -982,20 +1143,7 @@
     }
 
     function loadConfigs() {
-      const params = new URLSearchParams(window.location.search);
-      const syncParam = params.get('sync');
-      if (syncParam) {
-        try {
-          const decoded = JSON.parse(atob(syncParam));
-          if (decoded && decoded.provider && decoded.endpoint) {
-            cloudCfg = decoded;
-            localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudCfg));
-            window.history.replaceState({}, document.title, window.location.pathname);
-          }
-        } catch {}
-      } else {
-        try { cloudCfg = JSON.parse(localStorage.getItem(CLOUD_CFG_KEY)) || cloudCfg; } catch {}
-      }
+      loadAppwriteConfig();
       try { aiCfg = JSON.parse(localStorage.getItem(AI_CFG_KEY)) || aiCfg; } catch {}
       updateCloudBadgeUI('idle');
     }
@@ -1003,75 +1151,24 @@
     function updateCloudBadgeUI(state) {
       const dot = document.getElementById('cloud-dot');
       const txt = document.getElementById('cloud-status-text');
-      if (cloudCfg.provider === 'none' || !cloudCfg.endpoint) {
-        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
-        txt.textContent = 'حالت محلی';
-        return;
-      }
       const map = {
         syncing: ['w-2 h-2 rounded-full bg-blue-500 animate-ping', 'همگام‌سازی...'],
-        connected: ['w-2 h-2 rounded-full bg-emerald-500', 'متصل به ابر'],
+        connected: ['w-2 h-2 rounded-full bg-emerald-500', 'متصل به Appwrite'],
         error: ['w-2 h-2 rounded-full bg-rose-500', 'خطای اتصال'],
-        idle: ['w-2 h-2 rounded-full bg-emerald-500', 'آماده']
+        idle: ['w-2 h-2 rounded-full bg-amber-500', 'Appwrite آماده']
       };
       const [cls, label] = map[state] || map.idle;
       dot.className = cls;
       txt.textContent = label;
     }
 
-    async function pullFromCloud(silent = true) {
-      if (cloudCfg.provider === 'none' || !cloudCfg.endpoint) return false;
-      updateCloudBadgeUI('syncing');
-      try {
-        const headers = { 'Content-Type': 'application/json' };
-        if (cloudCfg.provider === 'jsonbin' && cloudCfg.apiKey) headers['X-Master-Key'] = cloudCfg.apiKey;
-        const res = await fetch(cloudCfg.endpoint, { headers });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const json = await res.json();
-        const remote = cloudCfg.provider === 'jsonbin' ? json.record : json;
-        if (remote && remote.users && remote.worksheets) {
-          if (!db || (remote.updatedAt || 0) >= (db.updatedAt || 0)) {
-            db = remote;
-            ensureBookCollections();
-            localStorage.setItem(DB_KEY, JSON.stringify(db));
-            applyBranding();
-          }
-        }
-        updateCloudBadgeUI('connected');
-        if (!silent) showToast('اطلاعات از ابر دریافت شد.', 'success');
-        return true;
-      } catch {
-        updateCloudBadgeUI('error');
-        if (!silent) showToast('خطا در دریافت اطلاعات ابری.', 'error');
-        return false;
-      }
-    }
-
-    async function pushToCloud(silent = true) {
-      if (cloudCfg.provider === 'none' || !cloudCfg.endpoint) return false;
-      updateCloudBadgeUI('syncing');
-      try {
-        const headers = { 'Content-Type': 'application/json' };
-        if (cloudCfg.provider === 'jsonbin' && cloudCfg.apiKey) headers['X-Master-Key'] = cloudCfg.apiKey;
-        const res = await fetch(cloudCfg.endpoint, { method: 'PUT', headers, body: JSON.stringify(db) });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        updateCloudBadgeUI('connected');
-        if (!silent) showToast('اطلاعات روی ابر ذخیره شد.', 'success');
-        return true;
-      } catch {
-        updateCloudBadgeUI('error');
-        if (!silent) showToast('خطا در ارسال به ابر.', 'error');
-        return false;
-      }
-    }
-
     async function manualCloudSync() {
-      if (cloudCfg.provider === 'none' || !cloudCfg.endpoint) {
-        showToast('حالت محلی فعال است.', 'info');
-        return;
+      await testAppwriteConnection();
+      if (currentUser && currentUser.role === 'admin') {
+        loadAppwriteLeaderboard('adm-leaderboard');
+      } else if (currentUser) {
+        loadAppwriteLeaderboard('stu-appwrite-leaderboard');
       }
-      const ok = await pullFromCloud(false);
-      if (ok && currentUser) currentUser.role === 'admin' ? openAdminPortal() : openStudentPortal();
     }
 
     function ensureBookCollections() {
@@ -1088,15 +1185,13 @@
         localStorage.setItem(DB_KEY, JSON.stringify(db));
       }
       ensureBookCollections();
-      await pullFromCloud(true);
       applyBranding();
       checkSavedSession();
     }
 
-    function saveDB(syncCloud = true) {
+    function saveDB() {
       db.updatedAt = Date.now();
       localStorage.setItem(DB_KEY, JSON.stringify(db));
-      if (syncCloud) pushToCloud(true);
     }
 
     function applyBranding() {
@@ -1146,7 +1241,6 @@
       e.preventDefault();
       const btn = document.getElementById('login-submit-btn');
       btn.disabled = true;
-      await pullFromCloud(true);
       const uname = document.getElementById('login-username').value.trim().toLowerCase();
       const passHash = await sha256(document.getElementById('login-password').value.trim());
       const found = db.users.find(u => u.username.toLowerCase() === uname && u.passHash === passHash);
@@ -1235,13 +1329,14 @@
 
     function switchStudentTab(tab) {
       stopReaderAudio();
-      ['worksheets', 'reading', 'labs', 'report'].forEach(t => {
+      ['worksheets', 'reading', 'labs', 'leaderboard', 'report'].forEach(t => {
         document.getElementById(`stu-tab-${t}`).classList.toggle('hidden', t !== tab);
         document.getElementById(`stu-tab-btn-${t}`).className = t === tab
           ? 'px-4 py-2.5 rounded-2xl bg-indigo-600 text-white text-xs font-extrabold shadow-sm transition'
           : 'px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-extrabold transition';
       });
       if (tab === 'reading') { closeBookReader(); renderReaderLibrary(); }
+      if (tab === 'leaderboard') loadAppwriteLeaderboard('stu-appwrite-leaderboard');
       if (tab === 'report') renderStudentReportCard();
     }
 
@@ -1392,7 +1487,8 @@
       if (!db.readingProgress[currentUser.id]) db.readingProgress[currentUser.id] = [];
       if (!db.readingProgress[currentUser.id].includes(activeBook.id)) {
         db.readingProgress[currentUser.id].push(activeBook.id);
-        saveDB(true);
+        saveDB();
+        saveScoreToAppwrite(currentUser.fullName, activeBook.id, 13);
         showToast('آفرین! مطالعه این کتاب ثبت شد.', 'success');
       }
       renderReaderPage();
@@ -1666,7 +1762,7 @@
       openStudentPortal();
     }
 
-    function submitWorksheetAnswers(e) {
+    async function submitWorksheetAnswers(e) {
       e.preventDefault();
       if (solverTimer) clearInterval(solverTimer);
       const answers = {}, questionScores = {};
@@ -1690,10 +1786,11 @@
       });
 
       const canvasData = canvas ? canvas.toDataURL('image/jpeg', 0.65) : '';
+      const wsId = activeWorksheet.id;
       db.submissions.push({
         id: 'subm_' + Date.now(),
         studentId: currentUser.id,
-        worksheetId: activeWorksheet.id,
+        worksheetId: wsId,
         answers,
         questionScores,
         totalScore: autoScore,
@@ -1705,10 +1802,14 @@
         status: hasText ? 'pending' : 'graded',
         submittedAt: new Date().toLocaleDateString('fa-IR')
       });
-      localStorage.removeItem(`bks3_draft_${currentUser.id}_${activeWorksheet.id}`);
-      saveDB(true);
+      localStorage.removeItem(`bks3_draft_${currentUser.id}_${wsId}`);
+      saveDB();
+
+      const score13 = normalize13(autoScore, maxPoints);
+      const synced = await saveScoreToAppwrite(currentUser.fullName, wsId, score13);
+
       activeWorksheet = null;
-      showToast('کاربرگ ثبت شد.', 'success');
+      showToast(synced ? 'کاربرگ ثبت و در Appwrite ذخیره شد.' : 'کاربرگ محلی ثبت شد.', 'success');
       openStudentPortal();
     }
 
@@ -1818,18 +1919,7 @@
         return `<div class="space-y-1"><div class="flex justify-between text-xs font-bold"><span>${sub.icon} ${sub.title}</span><span>${pct}%</span></div><div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden"><div class="h-full bg-indigo-600 rounded-full" style="width:${pct}%"></div></div></div>`;
       }).join('');
 
-      const ranked = students.map(st => {
-        const subs = graded.filter(s => s.studentId === st.id);
-        const avg = subs.length ? subs.reduce((a, s) => a + normalize13(s.totalScore + (s.bonusScore || 0), s.maxPoints), 0) / subs.length : 0;
-        return { ...st, avg, count: subs.length };
-      }).sort((a, b) => b.avg - a.avg);
-
-      document.getElementById('adm-leaderboard').innerHTML = ranked.length ? ranked.map((st, i) => `
-        <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 text-xs">
-          <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center font-black">${i + 1}</span><span class="font-black">${st.fullName}</span></div>
-          <span class="font-black text-emerald-600">${st.count ? st.avg.toFixed(1) + ' / ۱۳' : '-'}</span>
-        </div>
-      `).join('') : `<p class="text-xs text-slate-400">دانش‌آموزی ثبت نشده است.</p>`;
+      loadAppwriteLeaderboard('adm-leaderboard');
     }
 
     function renderAdminUsers() {
@@ -1865,7 +1955,7 @@
         if (!password) return showToast('رمز عبور الزامی است.', 'error');
         db.users.push({ id: 'u_' + Date.now(), role: 'student', fullName, username, passHash: await sha256(password), seat, active });
       }
-      saveDB(true); resetUserForm(); renderAdminUsers(); showToast('ذخیره شد.', 'success');
+      saveDB(); resetUserForm(); renderAdminUsers(); showToast('ذخیره شد.', 'success');
     }
     function editUserAccount(id) {
       const u = db.users.find(x => x.id === id); if (!u) return;
@@ -1885,7 +1975,7 @@
       openConfirmModal('حذف حساب', 'حساب و برگه‌های دانش‌آموز حذف شوند؟', () => {
         db.users = db.users.filter(u => u.id !== id);
         db.submissions = db.submissions.filter(s => s.studentId !== id);
-        saveDB(true); renderAdminUsers();
+        saveDB(); renderAdminUsers();
       });
     }
 
@@ -1900,10 +1990,10 @@
     function addNewSubject(e) {
       e.preventDefault();
       db.subjects.push({ id: 'sub_' + Date.now(), title: document.getElementById('sub-title').value.trim(), icon: document.getElementById('sub-icon').value.trim() || '📘', color: document.getElementById('sub-color').value, desc: document.getElementById('sub-desc').value.trim() });
-      saveDB(true); document.getElementById('sub-title').value = ''; renderAdminSubjects(); showToast('درس اضافه شد.', 'success');
+      saveDB(); document.getElementById('sub-title').value = ''; renderAdminSubjects(); showToast('درس اضافه شد.', 'success');
     }
     function deleteSubject(id) {
-      openConfirmModal('حذف درس', 'این درس حذف شود؟', () => { db.subjects = db.subjects.filter(s => s.id !== id); saveDB(true); renderAdminSubjects(); });
+      openConfirmModal('حذف درس', 'این درس حذف شود؟', () => { db.subjects = db.subjects.filter(s => s.id !== id); saveDB(); renderAdminSubjects(); });
     }
 
     function previewBookImage(e) {
@@ -1969,7 +2059,7 @@
         coverImage: uploadedBookImageData,
         pages
       });
-      saveDB(true);
+      saveDB();
       document.getElementById('bk-title').value = '';
       document.getElementById('bk-content').value = '';
       document.getElementById('bk-moral').value = '';
@@ -1981,7 +2071,7 @@
     function deleteBook(id) {
       openConfirmModal('حذف کتاب', 'این کتاب از قفسه کتاب خوانی حذف شود؟', () => {
         db.books = db.books.filter(b => b.id !== id);
-        saveDB(true);
+        saveDB();
         renderAdminBooks();
       });
     }
@@ -2025,7 +2115,7 @@
         allowAnswerReveal: document.getElementById('wb-allow-reveal').checked,
         questions: JSON.parse(JSON.stringify(builderQuestions))
       });
-      saveDB(true); builderQuestions = []; document.getElementById('wb-title').value = ''; renderAdminBuilder(); showToast('کاربرگ منتشر شد.', 'success');
+      saveDB(); builderQuestions = []; document.getElementById('wb-title').value = ''; renderAdminBuilder(); showToast('کاربرگ منتشر شد.', 'success');
     }
     function renderAdminWorksheetsList() {
       document.getElementById('adm-worksheets-list').innerHTML = db.worksheets.map(ws => `
@@ -2042,10 +2132,10 @@
       const ws = db.worksheets.find(w => w.id === id); if (!ws) return;
       ws.allowAnswerReveal = !ws.allowAnswerReveal;
       db.submissions.filter(s => s.worksheetId === id).forEach(s => s.allowAnswerReveal = ws.allowAnswerReveal);
-      saveDB(true); renderAdminWorksheetsList(); showToast('وضعیت اجازه نمایش پاسخ به‌روزرسانی شد.', 'success');
+      saveDB(); renderAdminWorksheetsList(); showToast('وضعیت اجازه نمایش پاسخ به‌روزرسانی شد.', 'success');
     }
     function deleteWorksheet(id) {
-      openConfirmModal('حذف کاربرگ', 'این کاربرگ حذف شود؟', () => { db.worksheets = db.worksheets.filter(w => w.id !== id); saveDB(true); renderAdminWorksheetsList(); });
+      openConfirmModal('حذف کاربرگ', 'این کاربرگ حذف شود؟', () => { db.worksheets = db.worksheets.filter(w => w.id !== id); saveDB(); renderAdminWorksheetsList(); });
     }
 
     function renderAdminGradingList() {
@@ -2099,7 +2189,7 @@
             const data = await res.json();
             if (data.questionScores) subm.questionScores = data.questionScores;
             if (typeof data.totalScore === 'number') subm.totalScore = data.totalScore;
-            saveDB(true); renderAdminGradingList(); return showToast('تصحیح AI انجام شد.', 'success');
+            saveDB(); renderAdminGradingList(); return showToast('تصحیح AI انجام شد.', 'success');
           }
         } catch {}
       }
@@ -2115,10 +2205,10 @@
         }
       });
       subm.totalScore = sum;
-      saveDB(true); renderAdminGradingList(); showToast('پیش‌نویس تصحیح خودکار آماده شد.', 'success');
+      saveDB(); renderAdminGradingList(); showToast('پیش‌نویس تصحیح خودکار آماده شد.', 'success');
     }
 
-    function saveGradedSubmission(submId) {
+    async function saveGradedSubmission(submId) {
       const subm = db.submissions.find(s => s.id === submId);
       const ws = db.worksheets.find(w => w.id === subm?.worksheetId);
       if (!subm || !ws) return;
@@ -2135,29 +2225,19 @@
       subm.bonusScore = Math.max(0, Number(document.getElementById(`gbonus_${subm.id}`).value) || 0);
       subm.allowAnswerReveal = document.getElementById(`greveal_${subm.id}`).checked;
       subm.status = 'graded';
-      saveDB(true); openAdminPortal(); switchAdminTab('grading'); showToast('ثبت شد.', 'success');
+      saveDB();
+
+      const stu = db.users.find(u => u.id === subm.studentId);
+      const score13 = normalize13(subm.totalScore + subm.bonusScore, subm.maxPoints);
+      await saveScoreToAppwrite(stu ? stu.fullName : 'دانش‌آموز', ws.id, score13);
+
+      openAdminPortal(); switchAdminTab('grading'); showToast('ثبت شد.', 'success');
     }
 
     function renderAdminCloudTab() {
-      document.getElementById('cloud-provider').value = cloudCfg.provider || 'none';
-      document.getElementById('cloud-endpoint').value = cloudCfg.endpoint || '';
-      document.getElementById('cloud-apikey').value = cloudCfg.apiKey || '';
+      fillAppwriteForm();
       document.getElementById('ai-endpoint').value = aiCfg.endpoint || '';
       document.getElementById('ai-model').value = aiCfg.model || 'gemini-2.5-flash';
-    }
-    async function saveCloudConfig(e) {
-      e.preventDefault();
-      cloudCfg = { provider: document.getElementById('cloud-provider').value, endpoint: document.getElementById('cloud-endpoint').value.trim(), apiKey: document.getElementById('cloud-apikey').value.trim() };
-      localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudCfg));
-      if (cloudCfg.provider !== 'none' && cloudCfg.endpoint) await pushToCloud(false);
-      else updateCloudBadgeUI('idle');
-    }
-    async function pushToCloudNow() { await pushToCloud(false); }
-    function copyShareableCloudLink() {
-      if (cloudCfg.provider === 'none' || !cloudCfg.endpoint) return showToast('ابتدا اتصال ابری را تنظیم کنید.', 'error');
-      const link = `${window.location.origin}${window.location.pathname}?sync=${encodeURIComponent(btoa(JSON.stringify(cloudCfg)))}`;
-      const t = document.createElement('textarea'); t.value = link; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove();
-      showToast('لینک کپی شد.', 'success');
     }
     function saveAiConfig(e) {
       e.preventDefault();
@@ -2184,14 +2264,14 @@
       db.settings.brandTitle = document.getElementById('set-brand-title').value.trim();
       db.settings.brandSlogan = document.getElementById('set-brand-slogan').value.trim();
       db.settings.evaluatorName = document.getElementById('set-evaluator-name').value.trim() || 'سلمانپور';
-      saveDB(true); applyBranding(); showToast('ذخیره شد.', 'success');
+      saveDB(); applyBranding(); showToast('ذخیره شد.', 'success');
     }
     async function updateAdminCredentials(e) {
       e.preventDefault();
       const adm = db.users.find(u => u.role === 'admin'); if (!adm) return;
       adm.username = document.getElementById('set-admin-user').value.trim().toLowerCase();
       adm.passHash = await sha256(document.getElementById('set-admin-pass').value.trim());
-      saveDB(true); document.getElementById('set-admin-pass').value = ''; showToast('به‌روزرسانی شد.', 'success');
+      saveDB(); document.getElementById('set-admin-pass').value = ''; showToast('به‌روزرسانی شد.', 'success');
     }
     function exportBackupJSON() {
       const a = document.createElement('a');
@@ -2205,7 +2285,7 @@
       r.onload = ev => {
         try {
           const p = JSON.parse(ev.target.result);
-          if (p && p.users && p.worksheets) { db = p; ensureBookCollections(); saveDB(true); applyBranding(); openAdminPortal(); showToast('بازیابی شد.', 'success'); }
+          if (p && p.users && p.worksheets) { db = p; ensureBookCollections(); saveDB(); applyBranding(); openAdminPortal(); showToast('بازیابی شد.', 'success'); }
         } catch { showToast('فایل نامعتبر است.', 'error'); }
       };
       r.readAsText(f);
