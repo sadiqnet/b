@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>سامانه آموزشی برادران کلاس سوم</title>
+  <title>سامانه آموزشی برادران کلاس سومی | آموزش های حرفه ای</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/appwrite@16.0.2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -874,18 +873,62 @@
     let awCfg = { ...DEFAULT_AW_CFG };
     let awClient = null;
     let awDatabases = null;
+    let sdkLoadPromise = null;
 
-    function rebuildAppwriteClient() {
+    function getAppwriteNamespace() {
+      if (window.Appwrite && (window.Appwrite.Client || window.Appwrite.Databases)) return window.Appwrite;
+      if (window.appwrite && (window.appwrite.Client || window.appwrite.Databases)) return window.appwrite;
+      return null;
+    }
+
+    function ensureAppwriteSdk() {
+      const existing = getAppwriteNamespace();
+      if (existing) return Promise.resolve(existing);
+      if (sdkLoadPromise) return sdkLoadPromise;
+
+      const urls = [
+        'https://cdn.jsdelivr.net/npm/appwrite@16.0.2/dist/iife/sdk.js',
+        'https://unpkg.com/appwrite@16.0.2/dist/iife/sdk.js',
+        'https://cdn.jsdelivr.net/npm/appwrite@16.0.2'
+      ];
+
+      sdkLoadPromise = (async () => {
+        for (const src of urls) {
+          try {
+            await new Promise((resolve, reject) => {
+              const s = document.createElement('script');
+              s.src = src;
+              s.async = true;
+              s.onload = () => resolve();
+              s.onerror = () => reject(new Error('load failed'));
+              document.head.appendChild(s);
+            });
+            const ns = getAppwriteNamespace();
+            if (ns) return ns;
+          } catch {}
+        }
+        return null;
+      })().finally(() => {
+        if (!getAppwriteNamespace()) sdkLoadPromise = null;
+      });
+
+      return sdkLoadPromise;
+    }
+
+    async function rebuildAppwriteClient() {
       awClient = null;
       awDatabases = null;
+      const ns = await ensureAppwriteSdk();
       try {
-        if (window.Appwrite && awCfg.endpoint && awCfg.project) {
-          awClient = new Appwrite.Client()
+        if (ns && ns.Client && ns.Databases && awCfg.endpoint && awCfg.project) {
+          awClient = new ns.Client()
             .setEndpoint(awCfg.endpoint)
             .setProject(awCfg.project);
-          awDatabases = new Appwrite.Databases(awClient);
+          awDatabases = new ns.Databases(awClient);
+          return true;
         }
       } catch {}
+      return false;
     }
 
     function loadAppwriteConfig() {
@@ -909,7 +952,7 @@
       if (tb) tb.value = awCfg.table || '';
     }
 
-    function saveAppwriteConfig(e) {
+    async function saveAppwriteConfig(e) {
       e.preventDefault();
       awCfg = {
         endpoint: (document.getElementById('aw-endpoint').value || '').trim().replace(/\/+$/, ''),
@@ -918,29 +961,31 @@
         table: (document.getElementById('aw-table').value || '').trim()
       };
       localStorage.setItem(AW_CFG_KEY, JSON.stringify(awCfg));
-      rebuildAppwriteClient();
+      await rebuildAppwriteClient();
       updateCloudBadgeUI('idle');
       showToast('شناسه‌های Appwrite ذخیره و اعمال شدند.', 'success');
       if (currentUser?.role === 'admin') loadAppwriteLeaderboard('adm-leaderboard');
       else if (currentUser) loadAppwriteLeaderboard('stu-appwrite-leaderboard');
     }
 
-    function resetAppwriteConfig() {
+    async function resetAppwriteConfig() {
       awCfg = { ...DEFAULT_AW_CFG };
       localStorage.setItem(AW_CFG_KEY, JSON.stringify(awCfg));
-      rebuildAppwriteClient();
+      await rebuildAppwriteClient();
       fillAppwriteForm();
       updateCloudBadgeUI('idle');
       showToast('تنظیمات Appwrite به حالت پیش‌فرض برگشت.', 'info');
     }
 
     async function saveScoreToAppwrite(studentName, lessonId, score) {
-      if (!awDatabases) return false;
+      const ns = getAppwriteNamespace() || await ensureAppwriteSdk();
+      if (!awDatabases) await rebuildAppwriteClient();
+      if (!awDatabases || !ns?.ID) return false;
       try {
         await awDatabases.createDocument(
           awCfg.db,
           awCfg.table,
-          Appwrite.ID.unique(),
+          ns.ID.unique(),
           {
             student_name: String(studentName || '').trim().slice(0, 128),
             lesson_id: String(lessonId || '').trim().slice(0, 64),
@@ -959,15 +1004,17 @@
     async function loadAppwriteLeaderboard(containerId = 'stu-appwrite-leaderboard') {
       const box = document.getElementById(containerId);
       if (!box) return;
-      if (!awDatabases) {
+      const ns = getAppwriteNamespace() || await ensureAppwriteSdk();
+      if (!awDatabases) await rebuildAppwriteClient();
+      if (!awDatabases || !ns?.Query) {
         box.innerHTML = `<p class="text-rose-500 py-4 text-center">کتابخانه Appwrite بارگذاری نشد.</p>`;
         return;
       }
       box.innerHTML = `<p class="text-slate-400 py-4 text-center">در حال دریافت امتیازها از Appwrite...</p>`;
       try {
         const res = await awDatabases.listDocuments(awCfg.db, awCfg.table, [
-          Appwrite.Query.orderDesc('score'),
-          Appwrite.Query.limit(20)
+          ns.Query.orderDesc('score'),
+          ns.Query.limit(20)
         ]);
         const docs = res.documents || [];
         updateCloudBadgeUI('connected');
@@ -988,10 +1035,12 @@
     }
 
     async function testAppwriteConnection() {
-      if (!awDatabases) return showToast('SDK بارگذاری نشده است.', 'error');
+      const ns = getAppwriteNamespace() || await ensureAppwriteSdk();
+      if (!awDatabases) await rebuildAppwriteClient();
+      if (!awDatabases || !ns?.Query) return showToast('SDK بارگذاری نشده است.', 'error');
       updateCloudBadgeUI('syncing');
       try {
-        await awDatabases.listDocuments(awCfg.db, awCfg.table, [Appwrite.Query.limit(1)]);
+        await awDatabases.listDocuments(awCfg.db, awCfg.table, [ns.Query.limit(1)]);
         updateCloudBadgeUI('connected');
         showToast('اتصال به Appwrite Cloud برقرار است.', 'success');
       } catch {
@@ -1176,20 +1225,40 @@
       if (!db.readingProgress || typeof db.readingProgress !== 'object') db.readingProgress = {};
     }
 
+    function ensureDbShape() {
+      if (!db || typeof db !== 'object') {
+        db = JSON.parse(JSON.stringify(DEFAULT_DB));
+      }
+      if (!db.settings || typeof db.settings !== 'object') {
+        db.settings = JSON.parse(JSON.stringify(DEFAULT_DB.settings));
+      }
+      if (!Array.isArray(db.users) || !db.users.length) {
+        db.users = JSON.parse(JSON.stringify(DEFAULT_DB.users));
+      }
+      if (!Array.isArray(db.subjects)) {
+        db.subjects = JSON.parse(JSON.stringify(DEFAULT_DB.subjects));
+      }
+      if (!Array.isArray(db.worksheets)) {
+        db.worksheets = JSON.parse(JSON.stringify(DEFAULT_DB.worksheets));
+      }
+      if (!Array.isArray(db.submissions)) {
+        db.submissions = [];
+      }
+      ensureBookCollections();
+    }
+
     async function initApp() {
       if (localStorage.getItem('bks3_theme') === 'dark') document.documentElement.classList.add('dark');
       loadConfigs();
       try { db = JSON.parse(localStorage.getItem(DB_KEY)); } catch {}
-      if (!db || !db.users) {
-        db = JSON.parse(JSON.stringify(DEFAULT_DB));
-        localStorage.setItem(DB_KEY, JSON.stringify(db));
-      }
-      ensureBookCollections();
+      ensureDbShape();
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
       applyBranding();
       checkSavedSession();
     }
 
     function saveDB() {
+      ensureDbShape();
       db.updatedAt = Date.now();
       localStorage.setItem(DB_KEY, JSON.stringify(db));
     }
@@ -1239,6 +1308,7 @@
 
     async function handleLogin(e) {
       e.preventDefault();
+      ensureDbShape();
       const btn = document.getElementById('login-submit-btn');
       btn.disabled = true;
       const uname = document.getElementById('login-username').value.trim().toLowerCase();
@@ -1254,6 +1324,7 @@
     }
 
     function checkSavedSession() {
+      ensureDbShape();
       const uid = localStorage.getItem(SESSION_KEY);
       const found = db.users.find(u => u.id === uid && u.active);
       if (!found) { localStorage.removeItem(SESSION_KEY); return switchView('view-login'); }
@@ -1290,6 +1361,7 @@
     }
 
     function openStudentPortal() {
+      ensureDbShape();
       switchView('view-student');
       document.getElementById('stu-welcome-name').textContent = currentUser.fullName;
       document.getElementById('stu-seat-badge').textContent = `کد صندلی: ${currentUser.seat || '-'}`;
@@ -1874,6 +1946,7 @@
     }
 
     function openAdminPortal() {
+      ensureDbShape();
       switchView('view-admin');
       const pending = db.submissions.filter(s => s.status === 'pending').length;
       const badge = document.getElementById('adm-pending-badge');
@@ -2285,7 +2358,7 @@
       r.onload = ev => {
         try {
           const p = JSON.parse(ev.target.result);
-          if (p && p.users && p.worksheets) { db = p; ensureBookCollections(); saveDB(); applyBranding(); openAdminPortal(); showToast('بازیابی شد.', 'success'); }
+          if (p && p.users && p.worksheets) { db = p; ensureDbShape(); saveDB(); applyBranding(); openAdminPortal(); showToast('بازیابی شد.', 'success'); }
         } catch { showToast('فایل نامعتبر است.', 'error'); }
       };
       r.readAsText(f);
