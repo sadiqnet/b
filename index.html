@@ -764,7 +764,7 @@
             <form onsubmit="saveAppwriteConfig(event)" class="space-y-3 text-xs">
               <div>
                 <label class="block font-bold mb-1">Endpoint *</label>
-                <input type="url" id="aw-endpoint" required dir="ltr" placeholder="https://fra.cloud.appwrite.io/v1" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-left font-mono" />
+                <input type="url" id="aw-endpoint" required dir="ltr" placeholder="https://nyc.cloud.appwrite.io/v1" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-left font-mono" />
               </div>
               <div>
                 <label class="block font-bold mb-1">Project ID *</label>
@@ -864,7 +864,7 @@
   <script>
     const AW_CFG_KEY = 'bks3_appwrite_cfg_v1';
     const DEFAULT_AW_CFG = {
-      endpoint: 'https://fra.cloud.appwrite.io/v1',
+      endpoint: 'https://nyc.cloud.appwrite.io/v1',
       project: '6b2eb6150000945eb934',
       db: '6b2eb63c002c6f7a8883',
       table: 'scores'
@@ -936,6 +936,11 @@
         const saved = JSON.parse(localStorage.getItem(AW_CFG_KEY));
         if (saved && typeof saved === 'object') {
           awCfg = { ...DEFAULT_AW_CFG, ...saved };
+          const ep = String(awCfg.endpoint || '').replace(/\/+$/, '');
+          if (ep === 'https://fra.cloud.appwrite.io/v1' && awCfg.project === DEFAULT_AW_CFG.project) {
+            awCfg.endpoint = DEFAULT_AW_CFG.endpoint;
+            localStorage.setItem(AW_CFG_KEY, JSON.stringify(awCfg));
+          }
         }
       } catch {}
       rebuildAppwriteClient();
@@ -1043,9 +1048,11 @@
         await awDatabases.listDocuments(awCfg.db, awCfg.table, [ns.Query.limit(1)]);
         updateCloudBadgeUI('connected');
         showToast('اتصال به Appwrite Cloud برقرار است.', 'success');
-      } catch {
+      } catch (err) {
         updateCloudBadgeUI('error');
-        showToast('خطا در اتصال به Appwrite Cloud.', 'error');
+        const code = err?.code ? ` (${err.code})` : '';
+        const msg = err?.message ? ` - ${err.message}` : '';
+        showToast(`خطا در اتصال به Appwrite Cloud${code}${msg}`, 'error');
       }
     }
 
@@ -1277,7 +1284,7 @@
       el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg text-xs font-extrabold transition duration-300 ${cls}`;
       el.textContent = msg;
       container.appendChild(el);
-      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3000);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3500);
     }
 
     function openConfirmModal(title, desc, onYes) {
