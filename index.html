@@ -88,7 +88,7 @@
       </div>
 
       <div class="flex items-center gap-2 sm:gap-2.5">
-        <button id="cloud-status-pill" onclick="manualCloudSync()" title="وضعیت همگام‌سازی Appwrite" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-extrabold text-slate-600 dark:text-slate-300 hover:border-indigo-400 transition">
+        <button id="cloud-status-pill" onclick="manualCloudSync()" title="وضعیت همگام‌سازی Worker KV" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-extrabold text-slate-600 dark:text-slate-300 hover:border-indigo-400 transition">
           <span id="cloud-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
           <span id="cloud-status-text" class="hidden sm:inline">در حال بررسی...</span>
         </button>
@@ -125,14 +125,14 @@
           </div>
           <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">ورود به پرتال آموزشی</h2>
           <p class="text-xs text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
-            پایه سوم دبستان • دسترسی اختصاصی دانش‌آموزان و مدیریت
+            پایه سوم دبستان • ذخیره محلی + همگام‌سازی Worker KV
           </p>
         </div>
 
         <form onsubmit="handleLogin(event)" class="space-y-4">
           <div>
             <label class="block text-xs font-extrabold mb-1.5 text-slate-700 dark:text-slate-300">نام کاربری</label>
-            <input type="text" id="login-username" required autocomplete="username" dir="ltr" placeholder="Username" class="w-full px-4 py-3 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none transition text-sm text-left font-bold" />
+            <input type="text" id="login-username" required autocomplete="username" dir="ltr" placeholder="admin" class="w-full px-4 py-3 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none transition text-sm text-left font-bold" />
           </div>
           <div>
             <label class="block text-xs font-extrabold mb-1.5 text-slate-700 dark:text-slate-300">رمز عبور</label>
@@ -150,7 +150,7 @@
 
         <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
           <span>SHA-256</span>
-          <span>Appwrite Cloud</span>
+          <span>Cloudflare Worker KV</span>
         </div>
       </div>
     </section>
@@ -397,10 +397,10 @@
         <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 space-y-4 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 class="text-xl font-black text-indigo-600 dark:text-indigo-400">جدول امتیازات آنلاین کلاس (Appwrite)</h3>
-              <p class="text-xs text-slate-500 mt-1">برترین امتیازهای ثبت‌شده در سرور ابری</p>
+              <h3 class="text-xl font-black text-indigo-600 dark:text-indigo-400">جدول امتیازات کلاس (محلی + Worker KV)</h3>
+              <p class="text-xs text-slate-500 mt-1">برترین امتیازهای ثبت‌شده در کلاس</p>
             </div>
-            <button onclick="loadAppwriteLeaderboard()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">
+            <button onclick="loadLeaderboard('stu-appwrite-leaderboard')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">
               به‌روزرسانی جدول
             </button>
           </div>
@@ -493,12 +493,12 @@
       <div class="rounded-3xl bg-gradient-to-l from-slate-900 via-indigo-950 to-slate-900 text-white p-6 sm:p-8 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <span class="px-3 py-1 rounded-full bg-indigo-500/30 border border-indigo-400/30 text-indigo-200 text-xs font-bold">پنل مدیریت • ارزیاب: سلمانپور</span>
-          <h2 class="text-2xl sm:text-3xl font-black mt-2">مدیریت کاربران، دروس، کاربرگ‌ها، کتاب خوانی و Appwrite</h2>
-          <p class="text-slate-300 text-xs mt-1">مقیاس ارزیابی ۱۳ امتیازی • بدون بازخورد توصیفی و امضای آموزگار • کنترل صریح اجازه نمایش پاسخ</p>
+          <h2 class="text-2xl sm:text-3xl font-black mt-2">مدیریت کاربران، دروس، کاربرگ‌ها، کتاب خوانی و Worker KV</h2>
+          <p class="text-slate-300 text-xs mt-1">مقیاس ارزیابی ۱۳ امتیازی • ذخیره محلی + همگام‌سازی خودکار با Cloudflare Worker</p>
         </div>
         <div class="flex flex-wrap gap-2">
           <button onclick="manualCloudSync()" class="px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-md">
-            همگام‌سازی ابری الان
+            همگام‌سازی الان
           </button>
           <button onclick="exportBackupJSON()" class="px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-md">
             دانلود پشتیبان (JSON)
@@ -520,7 +520,7 @@
           صندوق تصحیح و AI
           <span id="adm-pending-badge" class="hidden mr-1.5 px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px]">0</span>
         </button>
-        <button onclick="switchAdminTab('cloud')" id="adm-tab-btn-cloud" class="px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-extrabold">اتصال ابری و هوش مصنوعی</button>
+        <button onclick="switchAdminTab('cloud')" id="adm-tab-btn-cloud" class="px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-extrabold">اتصال Worker و AI</button>
         <button onclick="switchAdminTab('settings')" id="adm-tab-btn-settings" class="px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-extrabold">تنظیمات و چاپ</button>
       </div>
 
@@ -534,7 +534,7 @@
           <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
             <div class="flex items-center justify-between">
               <h3 class="font-black text-base">رتبه‌بندی دانش‌آموزان کلاس سوم</h3>
-              <button onclick="loadAppwriteLeaderboard('adm-leaderboard')" class="text-xs font-bold text-indigo-600">به‌روزرسانی از Appwrite</button>
+              <button onclick="loadLeaderboard('adm-leaderboard')" class="text-xs font-bold text-indigo-600">به‌روزرسانی</button>
             </div>
             <div id="adm-leaderboard" class="space-y-2.5"></div>
           </div>
@@ -760,30 +760,19 @@
       <div id="adm-tab-cloud" class="hidden space-y-6">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
-            <h3 class="font-black text-base text-indigo-600 dark:text-indigo-400">تغییر شناسه‌های Appwrite Cloud</h3>
-            <form onsubmit="saveAppwriteConfig(event)" class="space-y-3 text-xs">
+            <h3 class="font-black text-base text-indigo-600 dark:text-indigo-400">تنظیمات Cloudflare Worker KV</h3>
+            <form onsubmit="saveWorkerConfig(event)" class="space-y-3 text-xs">
+              <label class="flex items-center gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer">
+                <input type="checkbox" id="worker-sync-enabled" class="w-4 h-4 text-indigo-600" />
+                <span class="font-bold">همگام‌سازی خودکار با Worker KV (بدون خطای قرمز)</span>
+              </label>
               <div>
-                <label class="block font-bold mb-1">Endpoint *</label>
-                <input type="url" id="aw-endpoint" required dir="ltr" placeholder="https://nyc.cloud.appwrite.io/v1" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-left font-mono" />
-              </div>
-              <div>
-                <label class="block font-bold mb-1">Project ID *</label>
-                <input type="text" id="aw-project" required dir="ltr" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-left font-mono" />
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <div>
-                  <label class="block font-bold mb-1">Database ID *</label>
-                  <input type="text" id="aw-db" required dir="ltr" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-left font-mono" />
-                </div>
-                <div>
-                  <label class="block font-bold mb-1">Table ID (جدول امتیازات) *</label>
-                  <input type="text" id="aw-table" required dir="ltr" placeholder="scores" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-left font-mono" />
-                </div>
+                <label class="block font-bold mb-1">آدرس Worker State *</label>
+                <input type="url" id="worker-state-url" required dir="ltr" placeholder="https://bks3kv.mh-salmanpour1396.workers.dev/state" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-left font-mono" />
               </div>
               <div class="flex flex-wrap gap-2 pt-2">
                 <button type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold">ذخیره و اعمال</button>
-                <button type="button" onclick="testAppwriteConnection()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold">تست اتصال و خواندن جدول</button>
-                <button type="button" onclick="resetAppwriteConfig()" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 font-extrabold">بازنشانی به پیش‌فرض</button>
+                <button type="button" onclick="manualCloudSync()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold">تست خواندن / همگام‌سازی</button>
               </div>
             </form>
           </div>
@@ -862,199 +851,11 @@
   </footer>
 
   <script>
-    const AW_CFG_KEY = 'bks3_appwrite_cfg_v1';
-    const DEFAULT_AW_CFG = {
-      endpoint: 'https://nyc.cloud.appwrite.io/v1',
-      project: '6b2eb6150000945eb934',
-      db: '6b2eb63c002c6f7a8883',
-      table: 'scores'
+    const WORKER_CFG_KEY = 'bks3_worker_cfg_v1';
+    const DEFAULT_WORKER_CFG = {
+      enabled: true,
+      stateUrl: 'https://bks3kv.mh-salmanpour1396.workers.dev/state'
     };
-
-    let awCfg = { ...DEFAULT_AW_CFG };
-    let awClient = null;
-    let awDatabases = null;
-    let sdkLoadPromise = null;
-
-    function getAppwriteNamespace() {
-      if (window.Appwrite && (window.Appwrite.Client || window.Appwrite.Databases)) return window.Appwrite;
-      if (window.appwrite && (window.appwrite.Client || window.appwrite.Databases)) return window.appwrite;
-      return null;
-    }
-
-    function ensureAppwriteSdk() {
-      const existing = getAppwriteNamespace();
-      if (existing) return Promise.resolve(existing);
-      if (sdkLoadPromise) return sdkLoadPromise;
-
-      const urls = [
-        'https://cdn.jsdelivr.net/npm/appwrite@16.0.2/dist/iife/sdk.js',
-        'https://unpkg.com/appwrite@16.0.2/dist/iife/sdk.js',
-        'https://cdn.jsdelivr.net/npm/appwrite@16.0.2'
-      ];
-
-      sdkLoadPromise = (async () => {
-        for (const src of urls) {
-          try {
-            await new Promise((resolve, reject) => {
-              const s = document.createElement('script');
-              s.src = src;
-              s.async = true;
-              s.onload = () => resolve();
-              s.onerror = () => reject(new Error('load failed'));
-              document.head.appendChild(s);
-            });
-            const ns = getAppwriteNamespace();
-            if (ns) return ns;
-          } catch {}
-        }
-        return null;
-      })().finally(() => {
-        if (!getAppwriteNamespace()) sdkLoadPromise = null;
-      });
-
-      return sdkLoadPromise;
-    }
-
-    async function rebuildAppwriteClient() {
-      awClient = null;
-      awDatabases = null;
-      const ns = await ensureAppwriteSdk();
-      try {
-        if (ns && ns.Client && ns.Databases && awCfg.endpoint && awCfg.project) {
-          awClient = new ns.Client()
-            .setEndpoint(awCfg.endpoint)
-            .setProject(awCfg.project);
-          awDatabases = new ns.Databases(awClient);
-          return true;
-        }
-      } catch {}
-      return false;
-    }
-
-    function loadAppwriteConfig() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(AW_CFG_KEY));
-        if (saved && typeof saved === 'object') {
-          awCfg = { ...DEFAULT_AW_CFG, ...saved };
-          const ep = String(awCfg.endpoint || '').replace(/\/+$/, '');
-          if (ep === 'https://fra.cloud.appwrite.io/v1' && awCfg.project === DEFAULT_AW_CFG.project) {
-            awCfg.endpoint = DEFAULT_AW_CFG.endpoint;
-            localStorage.setItem(AW_CFG_KEY, JSON.stringify(awCfg));
-          }
-        }
-      } catch {}
-      rebuildAppwriteClient();
-    }
-
-    function fillAppwriteForm() {
-      const ep = document.getElementById('aw-endpoint');
-      const pr = document.getElementById('aw-project');
-      const dbInp = document.getElementById('aw-db');
-      const tb = document.getElementById('aw-table');
-      if (ep) ep.value = awCfg.endpoint || '';
-      if (pr) pr.value = awCfg.project || '';
-      if (dbInp) dbInp.value = awCfg.db || '';
-      if (tb) tb.value = awCfg.table || '';
-    }
-
-    async function saveAppwriteConfig(e) {
-      e.preventDefault();
-      awCfg = {
-        endpoint: (document.getElementById('aw-endpoint').value || '').trim().replace(/\/+$/, ''),
-        project: (document.getElementById('aw-project').value || '').trim(),
-        db: (document.getElementById('aw-db').value || '').trim(),
-        table: (document.getElementById('aw-table').value || '').trim()
-      };
-      localStorage.setItem(AW_CFG_KEY, JSON.stringify(awCfg));
-      await rebuildAppwriteClient();
-      updateCloudBadgeUI('idle');
-      showToast('شناسه‌های Appwrite ذخیره و اعمال شدند.', 'success');
-      if (currentUser?.role === 'admin') loadAppwriteLeaderboard('adm-leaderboard');
-      else if (currentUser) loadAppwriteLeaderboard('stu-appwrite-leaderboard');
-    }
-
-    async function resetAppwriteConfig() {
-      awCfg = { ...DEFAULT_AW_CFG };
-      localStorage.setItem(AW_CFG_KEY, JSON.stringify(awCfg));
-      await rebuildAppwriteClient();
-      fillAppwriteForm();
-      updateCloudBadgeUI('idle');
-      showToast('تنظیمات Appwrite به حالت پیش‌فرض برگشت.', 'info');
-    }
-
-    async function saveScoreToAppwrite(studentName, lessonId, score) {
-      const ns = getAppwriteNamespace() || await ensureAppwriteSdk();
-      if (!awDatabases) await rebuildAppwriteClient();
-      if (!awDatabases || !ns?.ID) return false;
-      try {
-        await awDatabases.createDocument(
-          awCfg.db,
-          awCfg.table,
-          ns.ID.unique(),
-          {
-            student_name: String(studentName || '').trim().slice(0, 128),
-            lesson_id: String(lessonId || '').trim().slice(0, 64),
-            score: Number.isFinite(Number(score)) ? Math.round(Number(score)) : 0,
-            created_at: new Date().toISOString().slice(0, 40)
-          }
-        );
-        updateCloudBadgeUI('connected');
-        return true;
-      } catch {
-        updateCloudBadgeUI('error');
-        return false;
-      }
-    }
-
-    async function loadAppwriteLeaderboard(containerId = 'stu-appwrite-leaderboard') {
-      const box = document.getElementById(containerId);
-      if (!box) return;
-      const ns = getAppwriteNamespace() || await ensureAppwriteSdk();
-      if (!awDatabases) await rebuildAppwriteClient();
-      if (!awDatabases || !ns?.Query) {
-        box.innerHTML = `<p class="text-rose-500 py-4 text-center">کتابخانه Appwrite بارگذاری نشد.</p>`;
-        return;
-      }
-      box.innerHTML = `<p class="text-slate-400 py-4 text-center">در حال دریافت امتیازها از Appwrite...</p>`;
-      try {
-        const res = await awDatabases.listDocuments(awCfg.db, awCfg.table, [
-          ns.Query.orderDesc('score'),
-          ns.Query.limit(20)
-        ]);
-        const docs = res.documents || [];
-        updateCloudBadgeUI('connected');
-        box.innerHTML = docs.length ? docs.map((row, i) => `
-          <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 text-xs">
-            <div class="flex items-center gap-2">
-              <span class="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center font-black">${i + 1}</span>
-              <span class="font-black">${row.student_name || 'دانش‌آموز'}</span>
-              <span class="text-[11px] text-slate-400">(${row.lesson_id || '-'})</span>
-            </div>
-            <span class="font-black text-emerald-600">${row.score ?? 0}</span>
-          </div>
-        `).join('') : `<p class="text-slate-400 py-4 text-center">هنوز امتیازی در Appwrite ثبت نشده است.</p>`;
-      } catch {
-        updateCloudBadgeUI('error');
-        box.innerHTML = `<p class="text-rose-500 py-4 text-center">خطا در ارتباط با Appwrite (شناسه‌ها یا مجوز جدول را بررسی کنید).</p>`;
-      }
-    }
-
-    async function testAppwriteConnection() {
-      const ns = getAppwriteNamespace() || await ensureAppwriteSdk();
-      if (!awDatabases) await rebuildAppwriteClient();
-      if (!awDatabases || !ns?.Query) return showToast('SDK بارگذاری نشده است.', 'error');
-      updateCloudBadgeUI('syncing');
-      try {
-        await awDatabases.listDocuments(awCfg.db, awCfg.table, [ns.Query.limit(1)]);
-        updateCloudBadgeUI('connected');
-        showToast('اتصال به Appwrite Cloud برقرار است.', 'success');
-      } catch (err) {
-        updateCloudBadgeUI('error');
-        const code = err?.code ? ` (${err.code})` : '';
-        const msg = err?.message ? ` - ${err.message}` : '';
-        showToast(`خطا در اتصال به Appwrite Cloud${code}${msg}`, 'error');
-      }
-    }
 
     const DB_KEY = 'bks3_secure_db_v3';
     const AI_CFG_KEY = 'bks3_ai_cfg_v3';
@@ -1123,6 +924,7 @@
       ],
       books: DEFAULT_BOOKS,
       readingProgress: {},
+      scoresLog: [],
       worksheets: [
         {
           id: 'ws_math_2',
@@ -1170,6 +972,7 @@
       submissions: []
     };
 
+    let workerCfg = { ...DEFAULT_WORKER_CFG };
     let db = null;
     let aiCfg = { endpoint: '', model: 'gemini-2.5-flash' };
     let currentUser = null;
@@ -1178,6 +981,7 @@
     let solverSecondsLeft = 0;
     let selectedSubjectFilter = 'all';
     let lastFocusedInput = null;
+    let pushTimer = null;
 
     let selectedBookCategory = 'all';
     let activeBook = null;
@@ -1199,9 +1003,12 @@
     }
 
     function loadConfigs() {
-      loadAppwriteConfig();
+      try {
+        const saved = JSON.parse(localStorage.getItem(WORKER_CFG_KEY));
+        if (saved && typeof saved === 'object') workerCfg = { ...DEFAULT_WORKER_CFG, ...saved };
+      } catch {}
       try { aiCfg = JSON.parse(localStorage.getItem(AI_CFG_KEY)) || aiCfg; } catch {}
-      updateCloudBadgeUI('idle');
+      updateCloudBadgeUI('local');
     }
 
     function updateCloudBadgeUI(state) {
@@ -1209,48 +1016,105 @@
       const txt = document.getElementById('cloud-status-text');
       const map = {
         syncing: ['w-2 h-2 rounded-full bg-blue-500 animate-ping', 'همگام‌سازی...'],
-        connected: ['w-2 h-2 rounded-full bg-emerald-500', 'متصل به Appwrite'],
-        error: ['w-2 h-2 rounded-full bg-rose-500', 'خطای اتصال'],
-        idle: ['w-2 h-2 rounded-full bg-amber-500', 'Appwrite آماده']
+        synced: ['w-2 h-2 rounded-full bg-emerald-500', 'Worker KV متصل'],
+        local: ['w-2 h-2 rounded-full bg-emerald-500', 'حالت محلی فعال']
       };
-      const [cls, label] = map[state] || map.idle;
+      const [cls, label] = map[state] || map.local;
       dot.className = cls;
       txt.textContent = label;
     }
 
+    async function pullFromWorker() {
+      if (!workerCfg.enabled || !workerCfg.stateUrl) return false;
+      try {
+        const res = await fetch(workerCfg.stateUrl, { method: 'GET' });
+        if (!res.ok) return false;
+        const remote = await res.json();
+        if (remote && !remote.empty && Array.isArray(remote.users) && remote.users.length) {
+          const remoteUpdated = Number(remote.updatedAt || 0);
+          const localUpdated = Number(db?.updatedAt || 0);
+          if (remoteUpdated >= localUpdated) {
+            db = remote;
+            ensureDbShape();
+            localStorage.setItem(DB_KEY, JSON.stringify(db));
+            applyBranding();
+          }
+          updateCloudBadgeUI('synced');
+          return true;
+        }
+      } catch {}
+      updateCloudBadgeUI('local');
+      return false;
+    }
+
+    function pushToWorkerDebounced() {
+      if (!workerCfg.enabled || !workerCfg.stateUrl) return;
+      clearTimeout(pushTimer);
+      pushTimer = setTimeout(async () => {
+        try {
+          const res = await fetch(workerCfg.stateUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(db)
+          });
+          if (res.ok) updateCloudBadgeUI('synced');
+          else updateCloudBadgeUI('local');
+        } catch {
+          updateCloudBadgeUI('local');
+        }
+      }, 500);
+    }
+
     async function manualCloudSync() {
-      await testAppwriteConnection();
-      if (currentUser && currentUser.role === 'admin') {
-        loadAppwriteLeaderboard('adm-leaderboard');
-      } else if (currentUser) {
-        loadAppwriteLeaderboard('stu-appwrite-leaderboard');
+      updateCloudBadgeUI('syncing');
+      const pulled = await pullFromWorker();
+      if (!pulled) pushToWorkerDebounced();
+      showToast(pulled ? 'اطلاعات از Worker KV همگام شد.' : 'ذخیره محلی فعال است.', pulled ? 'success' : 'info');
+      if (currentUser?.role === 'admin') loadLeaderboard('adm-leaderboard');
+      else if (currentUser) loadLeaderboard('stu-appwrite-leaderboard');
+    }
+
+    function loadLeaderboard(containerId = 'stu-appwrite-leaderboard') {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      ensureDbShape();
+      const rows = [];
+      db.users.filter(u => u.role === 'student').forEach(st => {
+        const graded = db.submissions.filter(s => s.studentId === st.id && s.status === 'graded');
+        if (graded.length) {
+          const avg = graded.reduce((a, s) => a + normalize13(s.totalScore + (s.bonusScore || 0), s.maxPoints), 0) / graded.length;
+          rows.push({ student_name: st.fullName, lesson_id: `${graded.length} کاربرگ`, score: Number(avg.toFixed(1)) });
+        }
+      });
+      if (!rows.length && Array.isArray(db.scoresLog) && db.scoresLog.length) {
+        db.scoresLog.slice(0, 20).forEach(r => rows.push(r));
       }
+      rows.sort((a, b) => (b.score || 0) - (a.score || 0));
+      box.innerHTML = rows.length ? rows.slice(0, 20).map((row, i) => `
+        <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 text-xs">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center font-black">${i + 1}</span>
+            <span class="font-black">${row.student_name || 'دانش‌آموز'}</span>
+            <span class="text-[11px] text-slate-400">(${row.lesson_id || '-'})</span>
+          </div>
+          <span class="font-black text-emerald-600">${row.score ?? 0} / ۱۳</span>
+        </div>
+      `).join('') : `<p class="text-slate-400 py-4 text-center">هنوز امتیازی ثبت نشده است.</p>`;
     }
 
     function ensureBookCollections() {
       if (!db.books || !Array.isArray(db.books)) db.books = JSON.parse(JSON.stringify(DEFAULT_BOOKS));
       if (!db.readingProgress || typeof db.readingProgress !== 'object') db.readingProgress = {};
+      if (!Array.isArray(db.scoresLog)) db.scoresLog = [];
     }
 
     function ensureDbShape() {
-      if (!db || typeof db !== 'object') {
-        db = JSON.parse(JSON.stringify(DEFAULT_DB));
-      }
-      if (!db.settings || typeof db.settings !== 'object') {
-        db.settings = JSON.parse(JSON.stringify(DEFAULT_DB.settings));
-      }
-      if (!Array.isArray(db.users) || !db.users.length) {
-        db.users = JSON.parse(JSON.stringify(DEFAULT_DB.users));
-      }
-      if (!Array.isArray(db.subjects)) {
-        db.subjects = JSON.parse(JSON.stringify(DEFAULT_DB.subjects));
-      }
-      if (!Array.isArray(db.worksheets)) {
-        db.worksheets = JSON.parse(JSON.stringify(DEFAULT_DB.worksheets));
-      }
-      if (!Array.isArray(db.submissions)) {
-        db.submissions = [];
-      }
+      if (!db || typeof db !== 'object') db = JSON.parse(JSON.stringify(DEFAULT_DB));
+      if (!db.settings || typeof db.settings !== 'object') db.settings = JSON.parse(JSON.stringify(DEFAULT_DB.settings));
+      if (!Array.isArray(db.users) || !db.users.length) db.users = JSON.parse(JSON.stringify(DEFAULT_DB.users));
+      if (!Array.isArray(db.subjects)) db.subjects = JSON.parse(JSON.stringify(DEFAULT_DB.subjects));
+      if (!Array.isArray(db.worksheets)) db.worksheets = JSON.parse(JSON.stringify(DEFAULT_DB.worksheets));
+      if (!Array.isArray(db.submissions)) db.submissions = [];
       ensureBookCollections();
     }
 
@@ -1262,12 +1126,16 @@
       localStorage.setItem(DB_KEY, JSON.stringify(db));
       applyBranding();
       checkSavedSession();
+      await pullFromWorker();
+      if (currentUser?.role === 'admin') renderAdminAnalytics();
+      else if (currentUser) openStudentPortal();
     }
 
     function saveDB() {
       ensureDbShape();
       db.updatedAt = Date.now();
       localStorage.setItem(DB_KEY, JSON.stringify(db));
+      pushToWorkerDebounced();
     }
 
     function applyBranding() {
@@ -1284,7 +1152,7 @@
       el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg text-xs font-extrabold transition duration-300 ${cls}`;
       el.textContent = msg;
       container.appendChild(el);
-      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3500);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3200);
     }
 
     function openConfirmModal(title, desc, onYes) {
@@ -1367,6 +1235,18 @@
       return Math.min(13, Math.round(((score / maxPts) * 13) * 10) / 10);
     }
 
+    function recordScoreLog(studentName, lessonId, score) {
+      ensureDbShape();
+      db.scoresLog.unshift({
+        student_name: String(studentName || '').trim().slice(0, 128),
+        lesson_id: String(lessonId || '').trim().slice(0, 64),
+        score: Number.isFinite(Number(score)) ? Math.round(Number(score) * 10) / 10 : 0,
+        created_at: new Date().toLocaleDateString('fa-IR')
+      });
+      db.scoresLog = db.scoresLog.slice(0, 100);
+      saveDB();
+    }
+
     function openStudentPortal() {
       ensureDbShape();
       switchView('view-student');
@@ -1415,7 +1295,7 @@
           : 'px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-extrabold transition';
       });
       if (tab === 'reading') { closeBookReader(); renderReaderLibrary(); }
-      if (tab === 'leaderboard') loadAppwriteLeaderboard('stu-appwrite-leaderboard');
+      if (tab === 'leaderboard') loadLeaderboard('stu-appwrite-leaderboard');
       if (tab === 'report') renderStudentReportCard();
     }
 
@@ -1453,24 +1333,19 @@
       }).join('') : `<p class="text-xs text-slate-400 col-span-full text-center py-8">در این دسته کتابی ثبت نشده است.</p>`;
     }
 
-    function setBookCategory(cat) {
-      selectedBookCategory = cat;
-      renderReaderLibrary();
-    }
+    function setBookCategory(cat) { selectedBookCategory = cat; renderReaderLibrary(); }
 
     function openBookReader(bookId) {
       const bk = db.books.find(b => b.id === bookId);
       if (!bk) return;
-      activeBook = bk;
-      activeBookPage = 0;
+      activeBook = bk; activeBookPage = 0;
       document.getElementById('reader-library-view').classList.add('hidden');
       document.getElementById('reader-open-view').classList.remove('hidden');
       renderReaderPage();
     }
 
     function closeBookReader() {
-      stopReaderAudio();
-      activeBook = null;
+      stopReaderAudio(); activeBook = null;
       document.getElementById('reader-open-view').classList.add('hidden');
       document.getElementById('reader-library-view').classList.remove('hidden');
     }
@@ -1484,33 +1359,18 @@
       document.getElementById('reader-book-author').textContent = `نویسنده: ${activeBook.author || 'آموزش های حرفه ای'}`;
       document.getElementById('reader-page-num').textContent = activeBookPage + 1;
       document.getElementById('reader-page-total').textContent = total;
-
       const imgWrap = document.getElementById('reader-image-wrap');
       const imgEl = document.getElementById('reader-page-image');
-      if (activeBook.coverImage && activeBookPage === 0) {
-        imgEl.src = activeBook.coverImage;
-        imgWrap.classList.remove('hidden');
-      } else {
-        imgWrap.classList.add('hidden');
-        imgEl.src = '';
-      }
-
+      if (activeBook.coverImage && activeBookPage === 0) { imgEl.src = activeBook.coverImage; imgWrap.classList.remove('hidden'); }
+      else { imgWrap.classList.add('hidden'); imgEl.src = ''; }
       const body = document.getElementById('reader-page-body');
-      body.textContent = pages[activeBookPage];
-      body.style.fontSize = `${readerFontSize}px`;
-
+      body.textContent = pages[activeBookPage]; body.style.fontSize = `${readerFontSize}px`;
       const moralBox = document.getElementById('reader-moral-box');
-      if (activeBookPage === total - 1 && activeBook.moral) {
-        moralBox.textContent = `نکته آموزشی: ${activeBook.moral}`;
-        moralBox.classList.remove('hidden');
-      } else {
-        moralBox.classList.add('hidden');
-      }
-
+      if (activeBookPage === total - 1 && activeBook.moral) { moralBox.textContent = `نکته آموزشی: ${activeBook.moral}`; moralBox.classList.remove('hidden'); }
+      else { moralBox.classList.add('hidden'); }
       document.getElementById('reader-prev-btn').disabled = activeBookPage <= 0;
       document.getElementById('reader-next-btn').disabled = activeBookPage >= total - 1;
       document.getElementById('reader-progress-bar').style.width = `${Math.round(((activeBookPage + 1) / total) * 100)}%`;
-
       const readList = db.readingProgress?.[currentUser?.id] || [];
       const doneBtn = document.getElementById('reader-complete-btn');
       if (readList.includes(activeBook.id)) {
@@ -1525,74 +1385,56 @@
     function turnReaderPage(delta) {
       if (!activeBook) return;
       stopReaderAudio();
-      const total = activeBook.pages.length;
-      activeBookPage = Math.max(0, Math.min(total - 1, activeBookPage + delta));
+      activeBookPage = Math.max(0, Math.min(activeBook.pages.length - 1, activeBookPage + delta));
       renderReaderPage();
     }
-
     function changeReaderFontSize(delta) {
       readerFontSize = Math.max(14, Math.min(30, readerFontSize + delta));
       document.getElementById('reader-page-body').style.fontSize = `${readerFontSize}px`;
     }
-
     function toggleReaderAudio() {
       if (isReadingAudio) { stopReaderAudio(); return; }
-      if (!activeBook || !('speechSynthesis' in window)) {
-        showToast('مرورگر شما از روخوانی صوتی پشتیبانی نمی‌کند.', 'info');
-        return;
-      }
-      const txt = activeBook.pages[activeBookPage] || '';
-      const utter = new SpeechSynthesisUtterance(txt);
-      utter.lang = 'fa-IR';
-      utter.rate = 0.92;
-      utter.onend = () => stopReaderAudio();
-      utter.onerror = () => stopReaderAudio();
-      isReadingAudio = true;
-      document.getElementById('reader-audio-btn').textContent = 'توقف صدا';
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(utter);
+      if (!activeBook || !('speechSynthesis' in window)) return showToast('مرورگر شما از روخوانی صوتی پشتیبانی نمی‌کند.', 'info');
+      const utter = new SpeechSynthesisUtterance(activeBook.pages[activeBookPage] || '');
+      utter.lang = 'fa-IR'; utter.rate = 0.92;
+      utter.onend = () => stopReaderAudio(); utter.onerror = () => stopReaderAudio();
+      isReadingAudio = true; document.getElementById('reader-audio-btn').textContent = 'توقف صدا';
+      window.speechSynthesis.cancel(); window.speechSynthesis.speak(utter);
     }
-
     function stopReaderAudio() {
       isReadingAudio = false;
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       const btn = document.getElementById('reader-audio-btn');
       if (btn) btn.textContent = 'روخوانی صوتی';
     }
-
     function markBookAsRead() {
       if (!activeBook || !currentUser) return;
       ensureBookCollections();
       if (!db.readingProgress[currentUser.id]) db.readingProgress[currentUser.id] = [];
       if (!db.readingProgress[currentUser.id].includes(activeBook.id)) {
         db.readingProgress[currentUser.id].push(activeBook.id);
-        saveDB();
-        saveScoreToAppwrite(currentUser.fullName, activeBook.id, 13);
+        recordScoreLog(currentUser.fullName, activeBook.id, 13);
         showToast('آفرین! مطالعه این کتاب ثبت شد.', 'success');
       }
-      renderReaderPage();
-      renderReaderLibrary();
+      renderReaderPage(); renderReaderLibrary();
     }
 
     function renderStudentFilters() {
       document.getElementById('stu-subject-filters').innerHTML =
         `<button onclick="setSubjectFilter('all')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold ${selectedSubjectFilter === 'all' ? 'bg-indigo-600 text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800'}">همه (${db.worksheets.length})</button>` +
         db.subjects.map(sub => `<button onclick="setSubjectFilter('${sub.id}')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold ${selectedSubjectFilter === sub.id ? 'bg-indigo-600 text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800'}">${sub.icon} ${sub.title.replace(' سوم دبستان', '')}</button>`).join('');
-
       const weeks = [...new Set(db.worksheets.map(w => w.week))];
       const sel = document.getElementById('stu-week-filter');
       const prev = sel.value;
       sel.innerHTML = `<option value="all">همه هفته‌ها</option>` + weeks.map(w => `<option value="${w}">${w}</option>`).join('');
       if (weeks.includes(prev)) sel.value = prev;
     }
-
     function setSubjectFilter(id) { selectedSubjectFilter = id; renderStudentFilters(); renderStudentWorksheets(); }
 
     function renderStudentWorksheets() {
       const weekVal = document.getElementById('stu-week-filter').value;
       const list = db.worksheets.filter(w => (selectedSubjectFilter === 'all' || w.subjectId === selectedSubjectFilter) && (weekVal === 'all' || w.week === weekVal));
-      const grid = document.getElementById('stu-worksheets-grid');
-      grid.innerHTML = list.map(ws => {
+      document.getElementById('stu-worksheets-grid').innerHTML = list.map(ws => {
         const sub = db.subjects.find(s => s.id === ws.subjectId) || { title: 'درس', icon: '📘' };
         const subm = db.submissions.find(s => s.studentId === currentUser.id && s.worksheetId === ws.id);
         let badge = `<span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-bold">آماده حل</span>`;
@@ -1607,22 +1449,7 @@
             btn = `<button onclick="openWorksheetSolver('${ws.id}')" class="w-full py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-extrabold">مشاهده برگه ارسالی</button>`;
           }
         }
-        return `
-          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between space-y-4">
-            <div class="space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">${sub.icon} ${sub.title}</span>
-                ${badge}
-              </div>
-              <h4 class="font-black text-base">${ws.title}</h4>
-              <div class="flex gap-1.5 text-[11px] text-slate-500">
-                <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800">${ws.week}</span>
-                <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800">مقیاس ۱۳</span>
-              </div>
-            </div>
-            <div>${btn}</div>
-          </div>
-        `;
+        return `<div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between space-y-4"><div class="space-y-2.5"><div class="flex items-center justify-between gap-2"><span class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">${sub.icon} ${sub.title}</span>${badge}</div><h4 class="font-black text-base">${ws.title}</h4><div class="flex gap-1.5 text-[11px] text-slate-500"><span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800">${ws.week}</span><span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800">مقیاس ۱۳</span></div></div><div>${btn}</div></div>`;
       }).join('');
     }
 
@@ -1668,122 +1495,39 @@
     }
 
     function initCanvas() {
-      canvas = document.getElementById('solve-canvas');
-      ctx = canvas.getContext('2d');
-      canvas.width = canvas.offsetWidth || 800;
-      canvas.height = 300;
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      canvasHistory = [canvas.toDataURL()];
-      canvasRedo = [];
-      canvasZoom = 1;
-      canvas.style.transform = 'scale(1)';
-
-      const getPos = e => {
-        const r = canvas.getBoundingClientRect();
-        const pt = e.touches ? e.touches[0] : e;
-        return { x: (pt.clientX - r.left) / canvasZoom, y: (pt.clientY - r.top) / canvasZoom };
-      };
-      const start = e => { isDrawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
-      const move = e => {
-        if (!isDrawing) return;
-        const p = getPos(e);
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.lineWidth = Number(document.getElementById('canvas-size').value) || 3;
-        ctx.strokeStyle = canvasTool === 'eraser' ? '#ffffff' : '#1d4ed8';
-        ctx.lineTo(p.x, p.y);
-        ctx.stroke();
-      };
-      const end = () => {
-        if (!isDrawing) return;
-        isDrawing = false;
-        canvasHistory.push(canvas.toDataURL());
-        canvasRedo = [];
-      };
-      canvas.onmousedown = start; canvas.onmousemove = move; window.onmouseup = end;
-      canvas.ontouchstart = e => { e.preventDefault(); start(e); };
-      canvas.ontouchmove = e => { e.preventDefault(); move(e); };
-      canvas.ontouchend = end;
-    }
-
-    function setCanvasTool(t) {
-      canvasTool = t;
-      document.getElementById('tool-pen').className = t === 'pen' ? 'px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-bold' : 'px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold';
-      document.getElementById('tool-eraser').className = t === 'eraser' ? 'px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-bold' : 'px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold';
-    }
-    function undoCanvas() {
-      if (canvasHistory.length <= 1) return;
-      canvasRedo.push(canvasHistory.pop());
-      const img = new Image(); img.onload = () => { ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.drawImage(img, 0, 0); };
-      img.src = canvasHistory[canvasHistory.length - 1];
-    }
-    function redoCanvas() {
-      if (!canvasRedo.length) return;
-      const data = canvasRedo.pop(); canvasHistory.push(data);
-      const img = new Image(); img.onload = () => { ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.drawImage(img, 0, 0); };
-      img.src = data;
-    }
-    function zoomCanvas(d) {
-      canvasZoom = Math.max(0.8, Math.min(1.8, canvasZoom + d));
-      canvas.style.transformOrigin = 'top right';
-      canvas.style.transform = `scale(${canvasZoom})`;
-    }
-    function clearCanvas() {
+      canvas = document.getElementById('solve-canvas'); ctx = canvas.getContext('2d');
+      canvas.width = canvas.offsetWidth || 800; canvas.height = 300;
       ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-      canvasHistory.push(canvas.toDataURL());
+      canvasHistory = [canvas.toDataURL()]; canvasRedo = []; canvasZoom = 1; canvas.style.transform = 'scale(1)';
+      const getPos = e => { const r = canvas.getBoundingClientRect(); const pt = e.touches ? e.touches[0] : e; return { x: (pt.clientX - r.left) / canvasZoom, y: (pt.clientY - r.top) / canvasZoom }; };
+      const start = e => { isDrawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
+      const move = e => { if (!isDrawing) return; const p = getPos(e); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = Number(document.getElementById('canvas-size').value) || 3; ctx.strokeStyle = canvasTool === 'eraser' ? '#ffffff' : '#1d4ed8'; ctx.lineTo(p.x, p.y); ctx.stroke(); };
+      const end = () => { if (!isDrawing) return; isDrawing = false; canvasHistory.push(canvas.toDataURL()); canvasRedo = []; };
+      canvas.onmousedown = start; canvas.onmousemove = move; window.onmouseup = end;
+      canvas.ontouchstart = e => { e.preventDefault(); start(e); }; canvas.ontouchmove = e => { e.preventDefault(); move(e); }; canvas.ontouchend = end;
     }
-    function handlePhotoUpload(e) {
-      const f = e.target.files[0];
-      if (!f) return;
-      document.getElementById('solver-photo-name').textContent = f.name;
-      const r = new FileReader();
-      r.onload = ev => { uploadedPhotoData = ev.target.result; };
-      r.readAsDataURL(f);
-    }
-    function insertHelperChar(ch) {
-      if (!lastFocusedInput) return;
-      lastFocusedInput.value += ch;
-      lastFocusedInput.dispatchEvent(new Event('input'));
-    }
-    function toggleFocusMode() {
-      document.querySelector('header').classList.toggle('hidden');
-      document.querySelector('footer').classList.toggle('hidden');
-    }
+    function setCanvasTool(t) { canvasTool = t; document.getElementById('tool-pen').className = t === 'pen' ? 'px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-bold' : 'px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold'; document.getElementById('tool-eraser').className = t === 'eraser' ? 'px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-bold' : 'px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold'; }
+    function undoCanvas() { if (canvasHistory.length <= 1) return; canvasRedo.push(canvasHistory.pop()); const img = new Image(); img.onload = () => { ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.drawImage(img, 0, 0); }; img.src = canvasHistory[canvasHistory.length - 1]; }
+    function redoCanvas() { if (!canvasRedo.length) return; const data = canvasRedo.pop(); canvasHistory.push(data); const img = new Image(); img.onload = () => { ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.drawImage(img, 0, 0); }; img.src = data; }
+    function zoomCanvas(d) { canvasZoom = Math.max(0.8, Math.min(1.8, canvasZoom + d)); canvas.style.transformOrigin = 'top right'; canvas.style.transform = `scale(${canvasZoom})`; }
+    function clearCanvas() { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height); canvasHistory.push(canvas.toDataURL()); }
+    function handlePhotoUpload(e) { const f = e.target.files[0]; if (!f) return; document.getElementById('solver-photo-name').textContent = f.name; const r = new FileReader(); r.onload = ev => { uploadedPhotoData = ev.target.result; }; r.readAsDataURL(f); }
+    function insertHelperChar(ch) { if (!lastFocusedInput) return; lastFocusedInput.value += ch; lastFocusedInput.dispatchEvent(new Event('input')); }
+    function toggleFocusMode() { document.querySelector('header').classList.toggle('hidden'); document.querySelector('footer').classList.toggle('hidden'); }
 
     function openWorksheetSolver(wsId) {
-      const ws = db.worksheets.find(w => w.id === wsId);
-      if (!ws) return;
-      activeWorksheet = ws;
-      uploadedPhotoData = '';
-      document.getElementById('solver-photo-name').textContent = 'عکسی انتخاب نشده است';
-
+      const ws = db.worksheets.find(w => w.id === wsId); if (!ws) return;
+      activeWorksheet = ws; uploadedPhotoData = ''; document.getElementById('solver-photo-name').textContent = 'عکسی انتخاب نشده است';
       const draftKey = `bks3_draft_${currentUser.id}_${ws.id}`;
-      let draft = {};
-      try { draft = JSON.parse(localStorage.getItem(draftKey)) || {}; } catch {}
-
+      let draft = {}; try { draft = JSON.parse(localStorage.getItem(draftKey)) || {}; } catch {}
       const existingSub = db.submissions.find(s => s.studentId === currentUser.id && s.worksheetId === ws.id);
       const sub = db.subjects.find(s => s.id === ws.subjectId) || { title: 'درس', icon: '📘' };
-      switchView('view-solver');
-      initCanvas();
-
-      document.getElementById('solver-header-card').innerHTML = `
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <div class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">${sub.icon} ${sub.title} • ${ws.week}</div>
-            <h2 class="text-xl sm:text-2xl font-black mt-1">${ws.title}</h2>
-          </div>
-          <div class="text-xs bg-slate-50 dark:bg-slate-800 p-3 rounded-2xl">
-            <strong>دانش‌آموز:</strong> ${currentUser.fullName} • <strong>مقیاس:</strong> ۱۳ امتیازی
-          </div>
-        </div>
-      `;
-
+      switchView('view-solver'); initCanvas();
+      document.getElementById('solver-header-card').innerHTML = `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3"><div><div class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">${sub.icon} ${sub.title} • ${ws.week}</div><h2 class="text-xl sm:text-2xl font-black mt-1">${ws.title}</h2></div><div class="text-xs bg-slate-50 dark:bg-slate-800 p-3 rounded-2xl"><strong>دانش‌آموز:</strong> ${currentUser.fullName} • <strong>مقیاس:</strong> ۱۳ امتیازی</div></div>`;
       const timerBox = document.getElementById('solver-timer-box');
       if (solverTimer) clearInterval(solverTimer);
       if (!existingSub && ws.duration > 0) {
-        timerBox.classList.remove('hidden');
-        solverSecondsLeft = ws.duration * 60;
+        timerBox.classList.remove('hidden'); solverSecondsLeft = ws.duration * 60;
         solverTimer = setInterval(() => {
           solverSecondsLeft--;
           const m = String(Math.floor(Math.max(0, solverSecondsLeft) / 60)).padStart(2, '0');
@@ -1791,104 +1535,41 @@
           document.getElementById('solver-timer').textContent = `${m}:${s}`;
           if (solverSecondsLeft <= 0) { clearInterval(solverTimer); document.getElementById('solver-form').requestSubmit(); }
         }, 1000);
-      } else {
-        timerBox.classList.add('hidden');
-      }
-
-      const form = document.getElementById('solver-form');
-      form.innerHTML = ws.questions.map((q, idx) => {
+      } else timerBox.classList.add('hidden');
+      document.getElementById('solver-form').innerHTML = ws.questions.map((q, idx) => {
         const val = existingSub ? existingSub.answers[q.id] : draft[q.id];
-        if (q.type === 'choice') {
-          return `
-            <div class="print-box rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3">
-              <div class="flex justify-between text-xs font-extrabold"><span class="text-indigo-600">سوال ${idx + 1} (تستی)</span><span class="text-slate-400">بارم: ${q.points}</span></div>
-              <p class="text-sm font-bold">${q.prompt}</p>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                ${q.options.map((opt, oIdx) => `
-                  <label class="cursor-pointer flex items-center gap-2.5 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40">
-                    <input type="radio" name="ans_${q.id}" value="${oIdx}" ${val !== undefined && Number(val) === oIdx ? 'checked' : ''} ${existingSub ? 'disabled' : 'required'} onchange="saveDraft('${draftKey}','${q.id}',${oIdx})" />
-                    <span class="text-xs sm:text-sm">${opt}</span>
-                  </label>
-                `).join('')}
-              </div>
-            </div>
-          `;
-        }
-        return `
-          <div class="print-box rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3">
-            <div class="flex justify-between text-xs font-extrabold"><span class="text-amber-600">سوال ${idx + 1} (تشریحی)</span><span class="text-slate-400">بارم: ${q.points}</span></div>
-            <p class="text-sm font-bold">${q.prompt}</p>
-            <textarea name="ans_${q.id}" rows="3" ${existingSub ? 'disabled' : 'required'} onfocus="lastFocusedInput=this" oninput="saveDraft('${draftKey}','${q.id}',this.value)" class="w-full p-3 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm">${val || ''}</textarea>
-          </div>
-        `;
-      }).join('') + (existingSub ? '' : `
-        <div class="no-print flex justify-end">
-          <button type="submit" class="px-8 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow-lg">تحویل کاربرگ</button>
-        </div>
-      `);
+        if (q.type === 'choice') return `<div class="print-box rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3"><div class="flex justify-between text-xs font-extrabold"><span class="text-indigo-600">سوال ${idx + 1} (تستی)</span><span class="text-slate-400">بارم: ${q.points}</span></div><p class="text-sm font-bold">${q.prompt}</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${q.options.map((opt, oIdx) => `<label class="cursor-pointer flex items-center gap-2.5 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40"><input type="radio" name="ans_${q.id}" value="${oIdx}" ${val !== undefined && Number(val) === oIdx ? 'checked' : ''} ${existingSub ? 'disabled' : 'required'} onchange="saveDraft('${draftKey}','${q.id}',${oIdx})" /><span class="text-xs sm:text-sm">${opt}</span></label>`).join('')}</div></div>`;
+        return `<div class="print-box rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3"><div class="flex justify-between text-xs font-extrabold"><span class="text-amber-600">سوال ${idx + 1} (تشریحی)</span><span class="text-slate-400">بارم: ${q.points}</span></div><p class="text-sm font-bold">${q.prompt}</p><textarea name="ans_${q.id}" rows="3" ${existingSub ? 'disabled' : 'required'} onfocus="lastFocusedInput=this" oninput="saveDraft('${draftKey}','${q.id}',this.value)" class="w-full p-3 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm">${val || ''}</textarea></div>`;
+      }).join('') + (existingSub ? '' : `<div class="no-print flex justify-end"><button type="submit" class="px-8 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow-lg">تحویل کاربرگ</button></div>`);
     }
 
-    function saveDraft(key, qid, val) {
-      let d = {};
-      try { d = JSON.parse(localStorage.getItem(key)) || {}; } catch {}
-      d[qid] = val;
-      localStorage.setItem(key, JSON.stringify(d));
-    }
+    function saveDraft(key, qid, val) { let d = {}; try { d = JSON.parse(localStorage.getItem(key)) || {}; } catch {} d[qid] = val; localStorage.setItem(key, JSON.stringify(d)); }
+    function exitSolver() { if (solverTimer) clearInterval(solverTimer); activeWorksheet = null; openStudentPortal(); }
 
-    function exitSolver() {
-      if (solverTimer) clearInterval(solverTimer);
-      activeWorksheet = null;
-      openStudentPortal();
-    }
-
-    async function submitWorksheetAnswers(e) {
-      e.preventDefault();
-      if (solverTimer) clearInterval(solverTimer);
-      const answers = {}, questionScores = {};
-      let autoScore = 0, hasText = false;
+    function submitWorksheetAnswers(e) {
+      e.preventDefault(); if (solverTimer) clearInterval(solverTimer);
+      const answers = {}, questionScores = {}; let autoScore = 0, hasText = false;
       const maxPoints = activeWorksheet.questions.reduce((a, q) => a + Number(q.points || 0), 0);
-
       activeWorksheet.questions.forEach(q => {
         if (q.type === 'choice') {
-          const ch = document.querySelector(`input[name="ans_${q.id}"]:checked`);
-          const v = ch ? Number(ch.value) : -1;
-          answers[q.id] = v;
-          const pts = v === q.correct ? Number(q.points) : 0;
-          questionScores[q.id] = pts;
-          autoScore += pts;
+          const ch = document.querySelector(`input[name="ans_${q.id}"]:checked`); const v = ch ? Number(ch.value) : -1;
+          answers[q.id] = v; const pts = v === q.correct ? Number(q.points) : 0; questionScores[q.id] = pts; autoScore += pts;
         } else {
           const ta = document.querySelector(`textarea[name="ans_${q.id}"]`);
-          answers[q.id] = ta ? ta.value.trim() : '';
-          questionScores[q.id] = 0;
-          hasText = true;
+          answers[q.id] = ta ? ta.value.trim() : ''; questionScores[q.id] = 0; hasText = true;
         }
       });
-
-      const canvasData = canvas ? canvas.toDataURL('image/jpeg', 0.65) : '';
       const wsId = activeWorksheet.id;
       db.submissions.push({
-        id: 'subm_' + Date.now(),
-        studentId: currentUser.id,
-        worksheetId: wsId,
-        answers,
-        questionScores,
-        totalScore: autoScore,
-        bonusScore: 0,
-        maxPoints,
-        canvasSnapshot: canvasData,
-        photoSnapshot: uploadedPhotoData,
-        allowAnswerReveal: Boolean(activeWorksheet.allowAnswerReveal),
-        status: hasText ? 'pending' : 'graded',
-        submittedAt: new Date().toLocaleDateString('fa-IR')
+        id: 'subm_' + Date.now(), studentId: currentUser.id, worksheetId: wsId, answers, questionScores,
+        totalScore: autoScore, bonusScore: 0, maxPoints, canvasSnapshot: canvas ? canvas.toDataURL('image/jpeg', 0.65) : '',
+        photoSnapshot: uploadedPhotoData, allowAnswerReveal: Boolean(activeWorksheet.allowAnswerReveal),
+        status: hasText ? 'pending' : 'graded', submittedAt: new Date().toLocaleDateString('fa-IR')
       });
       localStorage.removeItem(`bks3_draft_${currentUser.id}_${wsId}`);
-      saveDB();
-
-      const score13 = normalize13(autoScore, maxPoints);
-      const synced = await saveScoreToAppwrite(currentUser.fullName, wsId, score13);
-
+      recordScoreLog(currentUser.fullName, wsId, normalize13(autoScore, maxPoints));
       activeWorksheet = null;
-      showToast(synced ? 'کاربرگ ثبت و در Appwrite ذخیره شد.' : 'کاربرگ محلی ثبت شد.', 'success');
+      showToast('کاربرگ با موفقیت ذخیره شد.', 'success');
       openStudentPortal();
     }
 
@@ -1896,78 +1577,30 @@
       const container = document.getElementById('stu-report-container');
       const mySubs = db.submissions.filter(s => s.studentId === currentUser.id);
       const evaluator = db.settings.evaluatorName || 'سلمانپور';
-
-      const header = `
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200 dark:border-slate-800">
-          <div>
-            <h3 class="text-xl sm:text-2xl font-black text-indigo-600 dark:text-indigo-400">گزارش تحلیلی ارزیابی (مقیاس ۱۳)</h3>
-            <p class="text-xs text-slate-500 mt-1">ارزیاب: ${evaluator}</p>
-          </div>
-          <div class="text-xs bg-slate-50 dark:bg-slate-800 p-3.5 rounded-2xl">
-            <strong>${currentUser.fullName}</strong> • صندلی: ${currentUser.seat || '-'}
-          </div>
-        </div>
-      `;
-
-      if (!mySubs.length) {
-        container.innerHTML = header + `<p class="text-center py-10 text-sm text-slate-400">هنوز کاربرگی ثبت نشده است.</p>`;
-        return;
-      }
-
+      const header = `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200 dark:border-slate-800"><div><h3 class="text-xl sm:text-2xl font-black text-indigo-600 dark:text-indigo-400">گزارش تحلیلی ارزیابی (مقیاس ۱۳)</h3><p class="text-xs text-slate-500 mt-1">ارزیاب: ${evaluator}</p></div><div class="text-xs bg-slate-50 dark:bg-slate-800 p-3.5 rounded-2xl"><strong>${currentUser.fullName}</strong> • صندلی: ${currentUser.seat || '-'}</div></div>`;
+      if (!mySubs.length) { container.innerHTML = header + `<p class="text-center py-10 text-sm text-slate-400">هنوز کاربرگی ثبت نشده است.</p>`; return; }
       container.innerHTML = header + mySubs.map(subm => {
         const ws = db.worksheets.find(w => w.id === subm.worksheetId) || { title: 'کاربرگ', week: '-', subjectId: '', questions: [] };
         const sub = db.subjects.find(s => s.id === ws.subjectId) || { title: 'درس', icon: '📘' };
         const score13 = normalize13(subm.totalScore + (subm.bonusScore || 0), subm.maxPoints);
         const statusLabel = subm.status === 'graded' ? (score13 >= 11 ? 'پیشرفته' : 'قابل قبول') : 'در انتظار ارزیابی';
-        const canReveal = Boolean(subm.allowAnswerReveal) && subm.status === 'graded';
-
-        const revealBlock = canReveal ? `
-          <div class="mt-3 p-3.5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/70 dark:border-indigo-800/60 text-xs space-y-1.5">
-            <div class="font-black text-indigo-700 dark:text-indigo-300">پاسخ‌های تاییدشده</div>
-            ${ws.questions.map((q, i) => q.type === 'choice' ? `<div>سوال ${i + 1}: <strong>${q.options[q.correct]}</strong></div>` : '').join('')}
-          </div>
-        ` : '';
-
-        return `
-          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-3 bg-slate-50/50 dark:bg-slate-800/30">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">${sub.icon} ${sub.title} • ${ws.week}</span>
-                <h4 class="font-black text-base">${ws.title}</h4>
-              </div>
-              <div class="flex items-center gap-2">
-                <span class="px-3 py-1 rounded-xl bg-slate-200 dark:bg-slate-700 text-xs font-extrabold">${statusLabel}</span>
-                <span class="px-3.5 py-1.5 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-black">${subm.status === 'graded' ? `${score13} / ۱۳` : 'در انتظار'}</span>
-              </div>
-            </div>
-            <div class="space-y-1.5 text-xs">
-              <div class="flex justify-between font-bold"><span>شاخص عملکرد</span><span>${Math.round((score13 / 13) * 100)}%</span></div>
-              <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
-                <div class="h-full bg-indigo-600 rounded-full" style="width:${(score13 / 13) * 100}%"></div>
-              </div>
-            </div>
-            ${revealBlock}
-          </div>
-        `;
+        const revealBlock = (Boolean(subm.allowAnswerReveal) && subm.status === 'graded') ? `<div class="mt-3 p-3.5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/70 dark:border-indigo-800/60 text-xs space-y-1.5"><div class="font-black text-indigo-700 dark:text-indigo-300">پاسخ‌های تاییدشده</div>${ws.questions.map((q, i) => q.type === 'choice' ? `<div>سوال ${i + 1}: <strong>${q.options[q.correct]}</strong></div>` : '').join('')}</div>` : '';
+        return `<div class="rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-3 bg-slate-50/50 dark:bg-slate-800/30"><div class="flex flex-wrap items-center justify-between gap-2"><div><span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">${sub.icon} ${sub.title} • ${ws.week}</span><h4 class="font-black text-base">${ws.title}</h4></div><div class="flex items-center gap-2"><span class="px-3 py-1 rounded-xl bg-slate-200 dark:bg-slate-700 text-xs font-extrabold">${statusLabel}</span><span class="px-3.5 py-1.5 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-black">${subm.status === 'graded' ? `${score13} / ۱۳` : 'در انتظار'}</span></div></div><div class="space-y-1.5 text-xs"><div class="flex justify-between font-bold"><span>شاخص عملکرد</span><span>${Math.round((score13 / 13) * 100)}%</span></div><div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden"><div class="h-full bg-indigo-600 rounded-full" style="width:${(score13 / 13) * 100}%"></div></div></div>${revealBlock}</div>`;
       }).join('');
     }
 
     function openAdminPortal() {
-      ensureDbShape();
-      switchView('view-admin');
+      ensureDbShape(); switchView('view-admin');
       const pending = db.submissions.filter(s => s.status === 'pending').length;
       const badge = document.getElementById('adm-pending-badge');
-      badge.textContent = pending;
-      badge.classList.toggle('hidden', pending === 0);
+      badge.textContent = pending; badge.classList.toggle('hidden', pending === 0);
       renderAdminAnalytics();
     }
 
     function switchAdminTab(tab) {
       ['analytics', 'users', 'subjects', 'books', 'builder', 'grading', 'cloud', 'settings'].forEach(t => {
         document.getElementById(`adm-tab-${t}`).classList.toggle('hidden', t !== tab);
-        document.getElementById(`adm-tab-btn-${t}`).className = t === tab
-          ? 'px-4 py-2.5 rounded-2xl bg-indigo-600 text-white text-xs font-extrabold'
-          : 'px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-extrabold';
+        document.getElementById(`adm-tab-btn-${t}`).className = t === tab ? 'px-4 py-2.5 rounded-2xl bg-indigo-600 text-white text-xs font-extrabold' : 'px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-extrabold';
       });
       if (tab === 'analytics') renderAdminAnalytics();
       if (tab === 'users') renderAdminUsers();
@@ -1984,239 +1617,52 @@
       const graded = db.submissions.filter(s => s.status === 'graded');
       const pending = db.submissions.filter(s => s.status === 'pending');
       const avg13 = graded.length ? (graded.reduce((a, s) => a + normalize13(s.totalScore + (s.bonusScore || 0), s.maxPoints), 0) / graded.length).toFixed(1) : '-';
-
-      document.getElementById('adm-kpi-cards').innerHTML = `
-        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5"><div class="text-xs text-slate-400 font-bold">دانش‌آموزان</div><div class="text-2xl font-black text-indigo-600 mt-1">${students.length}</div></div>
-        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5"><div class="text-xs text-slate-400 font-bold">کاربرگ‌ها</div><div class="text-2xl font-black text-emerald-600 mt-1">${db.worksheets.length}</div></div>
-        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5"><div class="text-xs text-slate-400 font-bold">در انتظار</div><div class="text-2xl font-black text-amber-600 mt-1">${pending.length}</div></div>
-        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5"><div class="text-xs text-slate-400 font-bold">میانگین (از ۱۳)</div><div class="text-2xl font-black text-purple-600 mt-1">${avg13}</div></div>
-      `;
-
+      document.getElementById('adm-kpi-cards').innerHTML = `<div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5"><div class="text-xs text-slate-400 font-bold">دانش‌آموزان</div><div class="text-2xl font-black text-indigo-600 mt-1">${students.length}</div></div><div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5"><div class="text-xs text-slate-400 font-bold">کاربرگ‌ها</div><div class="text-2xl font-black text-emerald-600 mt-1">${db.worksheets.length}</div></div><div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5"><div class="text-xs text-slate-400 font-bold">در انتظار</div><div class="text-2xl font-black text-amber-600 mt-1">${pending.length}</div></div><div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5"><div class="text-xs text-slate-400 font-bold">میانگین (از ۱۳)</div><div class="text-2xl font-black text-purple-600 mt-1">${avg13}</div></div>`;
       document.getElementById('adm-subject-chart').innerHTML = db.subjects.map(sub => {
         const wsIds = db.worksheets.filter(w => w.subjectId === sub.id).map(w => w.id);
         const subs = graded.filter(s => wsIds.includes(s.worksheetId));
         const pct = subs.length ? Math.round((subs.reduce((a, s) => a + normalize13(s.totalScore + (s.bonusScore || 0), s.maxPoints), 0) / subs.length / 13) * 100) : 0;
         return `<div class="space-y-1"><div class="flex justify-between text-xs font-bold"><span>${sub.icon} ${sub.title}</span><span>${pct}%</span></div><div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden"><div class="h-full bg-indigo-600 rounded-full" style="width:${pct}%"></div></div></div>`;
       }).join('');
-
-      loadAppwriteLeaderboard('adm-leaderboard');
+      loadLeaderboard('adm-leaderboard');
     }
 
     function renderAdminUsers() {
       const q = (document.getElementById('user-search-input').value || '').trim().toLowerCase();
       const students = db.users.filter(u => u.role === 'student' && (u.fullName.toLowerCase().includes(q) || u.username.toLowerCase().includes(q)));
-      document.getElementById('adm-users-list').innerHTML = students.length ? students.map(st => `
-        <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 bg-slate-50/50 dark:bg-slate-800/30 text-xs">
-          <div>
-            <div class="font-black text-sm">${st.fullName} <span class="text-[11px] px-2 py-0.5 rounded-md ${st.active ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${st.active ? 'فعال' : 'مسدود'}</span></div>
-            <div class="text-slate-500 mt-1">کاربر: <span class="font-mono" dir="ltr">${st.username}</span> • صندلی: ${st.seat || '-'}</div>
-          </div>
-          <div class="flex gap-2">
-            <button onclick="editUserAccount('${st.id}')" class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-800 font-bold">ویرایش / رمز</button>
-            <button onclick="deleteUserAccount('${st.id}')" class="px-3 py-1.5 rounded-xl bg-rose-100 text-rose-700 font-bold">حذف</button>
-          </div>
-        </div>
-      `).join('') : `<p class="text-xs text-slate-400 text-center py-8">دانش‌آموزی یافت نشد.</p>`;
+      document.getElementById('adm-users-list').innerHTML = students.length ? students.map(st => `<div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 bg-slate-50/50 dark:bg-slate-800/30 text-xs"><div><div class="font-black text-sm">${st.fullName} <span class="text-[11px] px-2 py-0.5 rounded-md ${st.active ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${st.active ? 'فعال' : 'مسدود'}</span></div><div class="text-slate-500 mt-1">کاربر: <span class="font-mono" dir="ltr">${st.username}</span> • صندلی: ${st.seat || '-'}</div></div><div class="flex gap-2"><button onclick="editUserAccount('${st.id}')" class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-800 font-bold">ویرایش / رمز</button><button onclick="deleteUserAccount('${st.id}')" class="px-3 py-1.5 rounded-xl bg-rose-100 text-rose-700 font-bold">حذف</button></div></div>`).join('') : `<p class="text-xs text-slate-400 text-center py-8">دانش‌آموزی یافت نشد.</p>`;
     }
-
     async function saveUserAccount(e) {
       e.preventDefault();
-      const editId = document.getElementById('edit-user-id').value;
-      const fullName = document.getElementById('u-fullname').value.trim();
-      const username = document.getElementById('u-username').value.trim().toLowerCase();
-      const password = document.getElementById('u-password').value.trim();
-      const seat = document.getElementById('u-seat').value.trim();
-      const active = document.getElementById('u-active').value === 'true';
+      const editId = document.getElementById('edit-user-id').value, fullName = document.getElementById('u-fullname').value.trim(), username = document.getElementById('u-username').value.trim().toLowerCase(), password = document.getElementById('u-password').value.trim(), seat = document.getElementById('u-seat').value.trim(), active = document.getElementById('u-active').value === 'true';
       if (db.users.some(u => u.username.toLowerCase() === username && u.id !== editId)) return showToast('نام کاربری تکراری است.', 'error');
-      if (editId) {
-        const t = db.users.find(u => u.id === editId);
-        if (t) { t.fullName = fullName; t.username = username; if (password) t.passHash = await sha256(password); t.seat = seat; t.active = active; }
-      } else {
-        if (!password) return showToast('رمز عبور الزامی است.', 'error');
-        db.users.push({ id: 'u_' + Date.now(), role: 'student', fullName, username, passHash: await sha256(password), seat, active });
-      }
+      if (editId) { const t = db.users.find(u => u.id === editId); if (t) { t.fullName = fullName; t.username = username; if (password) t.passHash = await sha256(password); t.seat = seat; t.active = active; } }
+      else { if (!password) return showToast('رمز عبور الزامی است.', 'error'); db.users.push({ id: 'u_' + Date.now(), role: 'student', fullName, username, passHash: await sha256(password), seat, active }); }
       saveDB(); resetUserForm(); renderAdminUsers(); showToast('ذخیره شد.', 'success');
     }
-    function editUserAccount(id) {
-      const u = db.users.find(x => x.id === id); if (!u) return;
-      document.getElementById('edit-user-id').value = u.id;
-      document.getElementById('u-fullname').value = u.fullName;
-      document.getElementById('u-username').value = u.username;
-      document.getElementById('u-password').value = '';
-      document.getElementById('u-seat').value = u.seat || '';
-      document.getElementById('u-active').value = String(u.active);
-    }
-    function resetUserForm() {
-      document.getElementById('edit-user-id').value = '';
-      ['u-fullname', 'u-username', 'u-password', 'u-seat'].forEach(id => document.getElementById(id).value = '');
-      document.getElementById('u-active').value = 'true';
-    }
-    function deleteUserAccount(id) {
-      openConfirmModal('حذف حساب', 'حساب و برگه‌های دانش‌آموز حذف شوند؟', () => {
-        db.users = db.users.filter(u => u.id !== id);
-        db.submissions = db.submissions.filter(s => s.studentId !== id);
-        saveDB(); renderAdminUsers();
-      });
-    }
+    function editUserAccount(id) { const u = db.users.find(x => x.id === id); if (!u) return; document.getElementById('edit-user-id').value = u.id; document.getElementById('u-fullname').value = u.fullName; document.getElementById('u-username').value = u.username; document.getElementById('u-password').value = ''; document.getElementById('u-seat').value = u.seat || ''; document.getElementById('u-active').value = String(u.active); }
+    function resetUserForm() { document.getElementById('edit-user-id').value = ''; ['u-fullname', 'u-username', 'u-password', 'u-seat'].forEach(id => document.getElementById(id).value = ''); document.getElementById('u-active').value = 'true'; }
+    function deleteUserAccount(id) { openConfirmModal('حذف حساب', 'حساب و برگه‌های دانش‌آموز حذف شوند؟', () => { db.users = db.users.filter(u => u.id !== id); db.submissions = db.submissions.filter(s => s.studentId !== id); saveDB(); renderAdminUsers(); }); }
 
-    function renderAdminSubjects() {
-      document.getElementById('adm-subjects-list').innerHTML = db.subjects.map(sub => `
-        <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex justify-between items-start bg-slate-50/50 dark:bg-slate-800/30">
-          <div><div class="font-black text-base">${sub.icon} ${sub.title}</div><p class="text-xs text-slate-500 mt-1">${sub.desc || ''}</p></div>
-          <button onclick="deleteSubject('${sub.id}')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold">حذف</button>
-        </div>
-      `).join('');
-    }
-    function addNewSubject(e) {
-      e.preventDefault();
-      db.subjects.push({ id: 'sub_' + Date.now(), title: document.getElementById('sub-title').value.trim(), icon: document.getElementById('sub-icon').value.trim() || '📘', color: document.getElementById('sub-color').value, desc: document.getElementById('sub-desc').value.trim() });
-      saveDB(); document.getElementById('sub-title').value = ''; renderAdminSubjects(); showToast('درس اضافه شد.', 'success');
-    }
-    function deleteSubject(id) {
-      openConfirmModal('حذف درس', 'این درس حذف شود؟', () => { db.subjects = db.subjects.filter(s => s.id !== id); saveDB(); renderAdminSubjects(); });
-    }
+    function renderAdminSubjects() { document.getElementById('adm-subjects-list').innerHTML = db.subjects.map(sub => `<div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex justify-between items-start bg-slate-50/50 dark:bg-slate-800/30"><div><div class="font-black text-base">${sub.icon} ${sub.title}</div><p class="text-xs text-slate-500 mt-1">${sub.desc || ''}</p></div><button onclick="deleteSubject('${sub.id}')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold">حذف</button></div>`).join(''); }
+    function addNewSubject(e) { e.preventDefault(); db.subjects.push({ id: 'sub_' + Date.now(), title: document.getElementById('sub-title').value.trim(), icon: document.getElementById('sub-icon').value.trim() || '📘', color: document.getElementById('sub-color').value, desc: document.getElementById('sub-desc').value.trim() }); saveDB(); document.getElementById('sub-title').value = ''; renderAdminSubjects(); showToast('درس اضافه شد.', 'success'); }
+    function deleteSubject(id) { openConfirmModal('حذف درس', 'این درس حذف شود؟', () => { db.subjects = db.subjects.filter(s => s.id !== id); saveDB(); renderAdminSubjects(); }); }
 
-    function previewBookImage(e) {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      if (f.size > 2 * 1024 * 1024) {
-        showToast('حجم عکس باید کمتر از ۲ مگابایت باشد.', 'error');
-        e.target.value = '';
-        return;
-      }
-      const r = new FileReader();
-      r.onload = ev => {
-        uploadedBookImageData = ev.target.result || '';
-        const img = document.getElementById('bk-image-preview');
-        const wrap = document.getElementById('bk-image-preview-wrap');
-        if (img && wrap && uploadedBookImageData) {
-          img.src = uploadedBookImageData;
-          wrap.classList.remove('hidden');
-        }
-      };
-      r.readAsDataURL(f);
-    }
-
-    function clearBookImagePreview() {
-      uploadedBookImageData = '';
-      const inp = document.getElementById('bk-image');
-      const wrap = document.getElementById('bk-image-preview-wrap');
-      const img = document.getElementById('bk-image-preview');
-      if (inp) inp.value = '';
-      if (img) img.src = '';
-      if (wrap) wrap.classList.add('hidden');
-    }
-
-    function renderAdminBooks() {
-      ensureBookCollections();
-      document.getElementById('adm-books-list').innerHTML = db.books.length ? db.books.map(bk => `
-        <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex justify-between items-start gap-2 bg-slate-50/50 dark:bg-slate-800/30">
-          <div class="flex items-start gap-3">
-            ${bk.coverImage ? `<img src="${bk.coverImage}" alt="${bk.title}" class="w-12 h-12 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0" />` : ''}
-            <div>
-              <div class="font-black text-base">${bk.icon || '📖'} ${bk.title}</div>
-              <p class="text-xs text-slate-500 mt-1">${bk.category} • ${bk.author || 'آموزش های حرفه ای'} • ${Array.isArray(bk.pages) ? bk.pages.length : 1} صفحه</p>
-            </div>
-          </div>
-          <button onclick="deleteBook('${bk.id}')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold">حذف</button>
-        </div>
-      `).join('') : `<p class="text-xs text-slate-400">کتابی ثبت نشده است.</p>`;
-    }
-
-    function addNewBook(e) {
-      e.preventDefault();
-      ensureBookCollections();
-      const raw = document.getElementById('bk-content').value.trim();
-      const pages = raw.split(/\n?---\n?/).map(p => p.trim()).filter(Boolean);
-      if (!pages.length) return showToast('متن کتاب را وارد کنید.', 'error');
-      db.books.unshift({
-        id: 'bk_' + Date.now(),
-        title: document.getElementById('bk-title').value.trim(),
-        category: document.getElementById('bk-category').value,
-        icon: document.getElementById('bk-icon').value.trim() || '📖',
-        author: document.getElementById('bk-author').value.trim() || 'آموزش های حرفه ای',
-        moral: document.getElementById('bk-moral').value.trim(),
-        coverImage: uploadedBookImageData,
-        pages
-      });
-      saveDB();
-      document.getElementById('bk-title').value = '';
-      document.getElementById('bk-content').value = '';
-      document.getElementById('bk-moral').value = '';
-      clearBookImagePreview();
-      renderAdminBooks();
-      showToast('کتاب به قفسه کتاب خوانی اضافه شد.', 'success');
-    }
-
-    function deleteBook(id) {
-      openConfirmModal('حذف کتاب', 'این کتاب از قفسه کتاب خوانی حذف شود؟', () => {
-        db.books = db.books.filter(b => b.id !== id);
-        saveDB();
-        renderAdminBooks();
-      });
-    }
+    function previewBookImage(e) { const f = e.target.files?.[0]; if (!f) return; if (f.size > 2 * 1024 * 1024) { showToast('حجم عکس باید کمتر از ۲ مگابایت باشد.', 'error'); e.target.value = ''; return; } const r = new FileReader(); r.onload = ev => { uploadedBookImageData = ev.target.result || ''; const img = document.getElementById('bk-image-preview'); const wrap = document.getElementById('bk-image-preview-wrap'); if (img && wrap && uploadedBookImageData) { img.src = uploadedBookImageData; wrap.classList.remove('hidden'); } }; r.readAsDataURL(f); }
+    function clearBookImagePreview() { uploadedBookImageData = ''; const inp = document.getElementById('bk-image'); const wrap = document.getElementById('bk-image-preview-wrap'); const img = document.getElementById('bk-image-preview'); if (inp) inp.value = ''; if (img) img.src = ''; if (wrap) wrap.classList.add('hidden'); }
+    function renderAdminBooks() { ensureBookCollections(); document.getElementById('adm-books-list').innerHTML = db.books.length ? db.books.map(bk => `<div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex justify-between items-start gap-2 bg-slate-50/50 dark:bg-slate-800/30"><div class="flex items-start gap-3">${bk.coverImage ? `<img src="${bk.coverImage}" alt="${bk.title}" class="w-12 h-12 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0" />` : ''}<div><div class="font-black text-base">${bk.icon || '📖'} ${bk.title}</div><p class="text-xs text-slate-500 mt-1">${bk.category} • ${bk.author || 'آموزش های حرفه ای'} • ${Array.isArray(bk.pages) ? bk.pages.length : 1} صفحه</p></div></div><button onclick="deleteBook('${bk.id}')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold">حذف</button></div>`).join('') : `<p class="text-xs text-slate-400">کتابی ثبت نشده است.</p>`; }
+    function addNewBook(e) { e.preventDefault(); ensureBookCollections(); const pages = document.getElementById('bk-content').value.trim().split(/\n?---\n?/).map(p => p.trim()).filter(Boolean); if (!pages.length) return showToast('متن کتاب را وارد کنید.', 'error'); db.books.unshift({ id: 'bk_' + Date.now(), title: document.getElementById('bk-title').value.trim(), category: document.getElementById('bk-category').value, icon: document.getElementById('bk-icon').value.trim() || '📖', author: document.getElementById('bk-author').value.trim() || 'آموزش های حرفه ای', moral: document.getElementById('bk-moral').value.trim(), coverImage: uploadedBookImageData, pages }); saveDB(); document.getElementById('bk-title').value = ''; document.getElementById('bk-content').value = ''; document.getElementById('bk-moral').value = ''; clearBookImagePreview(); renderAdminBooks(); showToast('کتاب اضافه شد.', 'success'); }
+    function deleteBook(id) { openConfirmModal('حذف کتاب', 'این کتاب حذف شود؟', () => { db.books = db.books.filter(b => b.id !== id); saveDB(); renderAdminBooks(); }); }
 
     let builderQuestions = [];
-    function renderAdminBuilder() {
-      document.getElementById('wb-subject').innerHTML = db.subjects.map(s => `<option value="${s.id}">${s.icon} ${s.title}</option>`).join('');
-      if (!builderQuestions.length) addBuilderQuestion('choice'); else renderBuilderQuestionsUI();
-      renderAdminWorksheetsList();
-    }
-    function addBuilderQuestion(type) {
-      builderQuestions.push({ id: 'bq_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), type, points: 4, prompt: '', options: ['', '', '', ''], correct: 0 });
-      renderBuilderQuestionsUI();
-    }
+    function renderAdminBuilder() { document.getElementById('wb-subject').innerHTML = db.subjects.map(s => `<option value="${s.id}">${s.icon} ${s.title}</option>`).join(''); if (!builderQuestions.length) addBuilderQuestion('choice'); else renderBuilderQuestionsUI(); renderAdminWorksheetsList(); }
+    function addBuilderQuestion(type) { builderQuestions.push({ id: 'bq_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), type, points: 4, prompt: '', options: ['', '', '', ''], correct: 0 }); renderBuilderQuestionsUI(); }
     function removeBuilderQuestion(i) { builderQuestions.splice(i, 1); renderBuilderQuestionsUI(); }
-    function renderBuilderQuestionsUI() {
-      document.getElementById('wb-questions-container').innerHTML = builderQuestions.map((q, idx) => `
-        <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 space-y-2.5">
-          <div class="flex justify-between items-center">
-            <span class="font-black text-indigo-600">سوال ${idx + 1} (${q.type === 'choice' ? 'تستی' : 'تشریحی'})</span>
-            <div class="flex items-center gap-2">
-              <input type="number" step="0.5" min="0.5" max="13" value="${q.points}" onchange="builderQuestions[${idx}].points=Number(this.value)" class="w-16 p-1 rounded-lg border text-center" />
-              <button type="button" onclick="removeBuilderQuestion(${idx})" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold">حذف</button>
-            </div>
-          </div>
-          <textarea rows="2" required oninput="builderQuestions[${idx}].prompt=this.value" placeholder="صورت سوال..." class="w-full p-2.5 rounded-xl border bg-white dark:bg-slate-900">${q.prompt}</textarea>
-          ${q.type === 'choice' ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${[0,1,2,3].map(o => `<div class="flex items-center gap-1.5"><input type="radio" name="corr_${idx}" ${q.correct===o?'checked':''} onchange="builderQuestions[${idx}].correct=${o}" /><input type="text" required value="${q.options[o]}" oninput="builderQuestions[${idx}].options[${o}]=this.value" placeholder="گزینه ${o+1}" class="flex-1 p-2 rounded-lg border bg-white dark:bg-slate-900" /></div>`).join('')}</div>` : ''}
-        </div>
-      `).join('');
-    }
-    function saveNewWorksheet(e) {
-      e.preventDefault();
-      if (!builderQuestions.length) return showToast('حداقل یک سوال اضافه کنید.', 'error');
-      db.worksheets.unshift({
-        id: 'ws_' + Date.now(),
-        subjectId: document.getElementById('wb-subject').value,
-        week: document.getElementById('wb-week').value.trim(),
-        level: document.getElementById('wb-level').value,
-        duration: Number(document.getElementById('wb-duration').value) || 0,
-        title: document.getElementById('wb-title').value.trim(),
-        allowAnswerReveal: document.getElementById('wb-allow-reveal').checked,
-        questions: JSON.parse(JSON.stringify(builderQuestions))
-      });
-      saveDB(); builderQuestions = []; document.getElementById('wb-title').value = ''; renderAdminBuilder(); showToast('کاربرگ منتشر شد.', 'success');
-    }
-    function renderAdminWorksheetsList() {
-      document.getElementById('adm-worksheets-list').innerHTML = db.worksheets.map(ws => `
-        <div class="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div><span class="font-black text-sm">${ws.title}</span> <span class="text-slate-400">(${ws.week})</span></div>
-          <div class="flex items-center gap-2">
-            <button onclick="toggleWorksheetReveal('${ws.id}')" class="px-3 py-1.5 rounded-xl font-bold ${ws.allowAnswerReveal ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 dark:bg-slate-800'}">${ws.allowAnswerReveal ? 'نمایش پاسخ: مجاز' : 'نمایش پاسخ: قفل'}</button>
-            <button onclick="deleteWorksheet('${ws.id}')" class="px-3 py-1.5 rounded-xl bg-rose-100 text-rose-700 font-bold">حذف</button>
-          </div>
-        </div>
-      `).join('');
-    }
-    function toggleWorksheetReveal(id) {
-      const ws = db.worksheets.find(w => w.id === id); if (!ws) return;
-      ws.allowAnswerReveal = !ws.allowAnswerReveal;
-      db.submissions.filter(s => s.worksheetId === id).forEach(s => s.allowAnswerReveal = ws.allowAnswerReveal);
-      saveDB(); renderAdminWorksheetsList(); showToast('وضعیت اجازه نمایش پاسخ به‌روزرسانی شد.', 'success');
-    }
-    function deleteWorksheet(id) {
-      openConfirmModal('حذف کاربرگ', 'این کاربرگ حذف شود؟', () => { db.worksheets = db.worksheets.filter(w => w.id !== id); saveDB(); renderAdminWorksheetsList(); });
-    }
+    function renderBuilderQuestionsUI() { document.getElementById('wb-questions-container').innerHTML = builderQuestions.map((q, idx) => `<div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 space-y-2.5"><div class="flex justify-between items-center"><span class="font-black text-indigo-600">سوال ${idx + 1} (${q.type === 'choice' ? 'تستی' : 'تشریحی'})</span><div class="flex items-center gap-2"><input type="number" step="0.5" min="0.5" max="13" value="${q.points}" onchange="builderQuestions[${idx}].points=Number(this.value)" class="w-16 p-1 rounded-lg border text-center" /><button type="button" onclick="removeBuilderQuestion(${idx})" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold">حذف</button></div></div><textarea rows="2" required oninput="builderQuestions[${idx}].prompt=this.value" placeholder="صورت سوال..." class="w-full p-2.5 rounded-xl border bg-white dark:bg-slate-900">${q.prompt}</textarea>${q.type === 'choice' ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${[0,1,2,3].map(o => `<div class="flex items-center gap-1.5"><input type="radio" name="corr_${idx}" ${q.correct===o?'checked':''} onchange="builderQuestions[${idx}].correct=${o}" /><input type="text" required value="${q.options[o]}" oninput="builderQuestions[${idx}].options[${o}]=this.value" placeholder="گزینه ${o+1}" class="flex-1 p-2 rounded-lg border bg-white dark:bg-slate-900" /></div>`).join('')}</div>` : ''}</div>`).join(''); }
+    function saveNewWorksheet(e) { e.preventDefault(); if (!builderQuestions.length) return showToast('حداقل یک سوال اضافه کنید.', 'error'); db.worksheets.unshift({ id: 'ws_' + Date.now(), subjectId: document.getElementById('wb-subject').value, week: document.getElementById('wb-week').value.trim(), level: document.getElementById('wb-level').value, duration: Number(document.getElementById('wb-duration').value) || 0, title: document.getElementById('wb-title').value.trim(), allowAnswerReveal: document.getElementById('wb-allow-reveal').checked, questions: JSON.parse(JSON.stringify(builderQuestions)) }); saveDB(); builderQuestions = []; document.getElementById('wb-title').value = ''; renderAdminBuilder(); showToast('کاربرگ منتشر شد.', 'success'); }
+    function renderAdminWorksheetsList() { document.getElementById('adm-worksheets-list').innerHTML = db.worksheets.map(ws => `<div class="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs"><div><span class="font-black text-sm">${ws.title}</span> <span class="text-slate-400">(${ws.week})</span></div><div class="flex items-center gap-2"><button onclick="toggleWorksheetReveal('${ws.id}')" class="px-3 py-1.5 rounded-xl font-bold ${ws.allowAnswerReveal ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 dark:bg-slate-800'}">${ws.allowAnswerReveal ? 'نمایش پاسخ: مجاز' : 'نمایش پاسخ: قفل'}</button><button onclick="deleteWorksheet('${ws.id}')" class="px-3 py-1.5 rounded-xl bg-rose-100 text-rose-700 font-bold">حذف</button></div></div>`).join(''); }
+    function toggleWorksheetReveal(id) { const ws = db.worksheets.find(w => w.id === id); if (!ws) return; ws.allowAnswerReveal = !ws.allowAnswerReveal; db.submissions.filter(s => s.worksheetId === id).forEach(s => s.allowAnswerReveal = ws.allowAnswerReveal); saveDB(); renderAdminWorksheetsList(); showToast('به‌روزرسانی شد.', 'success'); }
+    function deleteWorksheet(id) { openConfirmModal('حذف کاربرگ', 'این کاربرگ حذف شود؟', () => { db.worksheets = db.worksheets.filter(w => w.id !== id); saveDB(); renderAdminWorksheetsList(); }); }
 
     function renderAdminGradingList() {
       const filter = document.getElementById('grading-status-filter').value;
@@ -2225,99 +1671,54 @@
         const stu = db.users.find(u => u.id === subm.studentId) || { fullName: 'دانش‌آموز' };
         const ws = db.worksheets.find(w => w.id === subm.worksheetId) || { title: 'کاربرگ', questions: [] };
         const s13 = normalize13(subm.totalScore + (subm.bonusScore || 0), subm.maxPoints);
-        return `
-          <div class="rounded-3xl border border-slate-200 dark:border-slate-800 p-5 space-y-4 bg-white dark:bg-slate-900">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
-              <div><div class="font-black text-base">${stu.fullName} — <span class="text-xs text-slate-500">${ws.title}</span></div><div class="text-[11px] text-slate-400">${subm.submittedAt}</div></div>
-              <div class="flex items-center gap-2">
-                <button onclick="runAiAutoGrade('${subm.id}')" class="px-3 py-1.5 rounded-xl bg-violet-600 text-white text-xs font-extrabold">تصحیح خودکار AI</button>
-                <span class="px-3 py-1 rounded-xl bg-emerald-100 text-emerald-700 text-xs font-black">${s13} / ۱۳</span>
-              </div>
-            </div>
-            <div class="space-y-2 text-xs">
-              ${ws.questions.map((q, i) => {
-                const ans = subm.answers[q.id];
-                const cur = subm.questionScores?.[q.id] ?? 0;
-                if (q.type === 'choice') return `<div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800">سوال ${i+1}: ${Number(ans)===q.correct?'درست':'غلط'} (${cur}/${q.points})</div>`;
-                return `<div class="p-3 rounded-xl bg-amber-50/60 dark:bg-amber-950/30 space-y-1.5"><div class="font-bold">سوال ${i+1}: ${ans || '-'}</div><div class="flex items-center gap-2"><span>نمره (از ${q.points}):</span><input type="number" step="0.5" min="0" max="${q.points}" id="gscore_${subm.id}_${q.id}" value="${cur}" class="w-20 p-1 rounded-lg border text-center font-black" /></div></div>`;
-              }).join('')}
-            </div>
-            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
-              <div class="flex items-center gap-4 text-xs">
-                <label class="flex items-center gap-1.5 font-bold"><span>تشویقی (+):</span><input type="number" step="0.5" min="0" max="3" id="gbonus_${subm.id}" value="${subm.bonusScore || 0}" class="w-16 p-1.5 rounded-lg border text-center font-black" /></label>
-                <label class="flex items-center gap-1.5 font-bold cursor-pointer"><input type="checkbox" id="greveal_${subm.id}" ${subm.allowAnswerReveal ? 'checked' : ''} /><span>اجازه نمایش پاسخ</span></label>
-              </div>
-              <button onclick="saveGradedSubmission('${subm.id}')" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">تایید نهایی (سلمانپور)</button>
-            </div>
-          </div>
-        `;
+        return `<div class="rounded-3xl border border-slate-200 dark:border-slate-800 p-5 space-y-4 bg-white dark:bg-slate-900"><div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3"><div><div class="font-black text-base">${stu.fullName} — <span class="text-xs text-slate-500">${ws.title}</span></div><div class="text-[11px] text-slate-400">${subm.submittedAt}</div></div><div class="flex items-center gap-2"><button onclick="runAiAutoGrade('${subm.id}')" class="px-3 py-1.5 rounded-xl bg-violet-600 text-white text-xs font-extrabold">تصحیح خودکار AI</button><span class="px-3 py-1 rounded-xl bg-emerald-100 text-emerald-700 text-xs font-black">${s13} / ۱۳</span></div></div><div class="space-y-2 text-xs">${ws.questions.map((q, i) => { const ans = subm.answers[q.id]; const cur = subm.questionScores?.[q.id] ?? 0; if (q.type === 'choice') return `<div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800">سوال ${i+1}: ${Number(ans)===q.correct?'درست':'غلط'} (${cur}/${q.points})</div>`; return `<div class="p-3 rounded-xl bg-amber-50/60 dark:bg-amber-950/30 space-y-1.5"><div class="font-bold">سوال ${i+1}: ${ans || '-'}</div><div class="flex items-center gap-2"><span>نمره (از ${q.points}):</span><input type="number" step="0.5" min="0" max="${q.points}" id="gscore_${subm.id}_${q.id}" value="${cur}" class="w-20 p-1 rounded-lg border text-center font-black" /></div></div>`; }).join('')}</div><div class="flex flex-wrap items-center justify-between gap-3 pt-2"><div class="flex items-center gap-4 text-xs"><label class="flex items-center gap-1.5 font-bold"><span>تشویقی (+):</span><input type="number" step="0.5" min="0" max="3" id="gbonus_${subm.id}" value="${subm.bonusScore || 0}" class="w-16 p-1.5 rounded-lg border text-center font-black" /></label><label class="flex items-center gap-1.5 font-bold cursor-pointer"><input type="checkbox" id="greveal_${subm.id}" ${subm.allowAnswerReveal ? 'checked' : ''} /><span>اجازه نمایش پاسخ</span></label></div><button onclick="saveGradedSubmission('${subm.id}')" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">تایید نهایی (سلمانپور)</button></div></div>`;
       }).join('') : `<p class="text-center py-10 text-xs text-slate-400">برگه‌ای نیست.</p>`;
     }
 
     async function runAiAutoGrade(submId) {
-      const subm = db.submissions.find(s => s.id === submId);
-      const ws = db.worksheets.find(w => w.id === subm?.worksheetId);
+      const subm = db.submissions.find(s => s.id === submId); const ws = db.worksheets.find(w => w.id === subm?.worksheetId);
       if (!subm || !ws) return;
       if (aiCfg.endpoint) {
         try {
-          const res = await fetch(aiCfg.endpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ model: aiCfg.model, evaluator: db.settings.evaluatorName || 'سلمانپور', scale: 13, worksheet: ws, submission: subm })
-          });
-          if (res.ok) {
-            const data = await res.json();
-            if (data.questionScores) subm.questionScores = data.questionScores;
-            if (typeof data.totalScore === 'number') subm.totalScore = data.totalScore;
-            saveDB(); renderAdminGradingList(); return showToast('تصحیح AI انجام شد.', 'success');
-          }
+          const res = await fetch(aiCfg.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: aiCfg.model, evaluator: db.settings.evaluatorName || 'سلمانپور', scale: 13, worksheet: ws, submission: subm }) });
+          if (res.ok) { const data = await res.json(); if (data.questionScores) subm.questionScores = data.questionScores; if (typeof data.totalScore === 'number') subm.totalScore = data.totalScore; saveDB(); renderAdminGradingList(); return showToast('تصحیح AI انجام شد.', 'success'); }
         } catch {}
       }
       let sum = 0;
       ws.questions.forEach(q => {
-        if (q.type === 'choice') {
-          const pts = Number(subm.answers[q.id]) === q.correct ? Number(q.points) : 0;
-          subm.questionScores[q.id] = pts; sum += pts;
-        } else {
-          const txt = (subm.answers[q.id] || '').trim();
-          const pts = txt.length >= 12 ? Number(q.points) : (txt.length > 0 ? Math.round(Number(q.points) * 0.5 * 10) / 10 : 0);
-          subm.questionScores[q.id] = pts; sum += pts;
-        }
+        if (q.type === 'choice') { const pts = Number(subm.answers[q.id]) === q.correct ? Number(q.points) : 0; subm.questionScores[q.id] = pts; sum += pts; }
+        else { const txt = (subm.answers[q.id] || '').trim(); const pts = txt.length >= 12 ? Number(q.points) : (txt.length > 0 ? Math.round(Number(q.points) * 0.5 * 10) / 10 : 0); subm.questionScores[q.id] = pts; sum += pts; }
       });
-      subm.totalScore = sum;
-      saveDB(); renderAdminGradingList(); showToast('پیش‌نویس تصحیح خودکار آماده شد.', 'success');
+      subm.totalScore = sum; saveDB(); renderAdminGradingList(); showToast('پیش‌نویس تصحیح خودکار آماده شد.', 'success');
     }
 
-    async function saveGradedSubmission(submId) {
-      const subm = db.submissions.find(s => s.id === submId);
-      const ws = db.worksheets.find(w => w.id === subm?.worksheetId);
+    function saveGradedSubmission(submId) {
+      const subm = db.submissions.find(s => s.id === submId); const ws = db.worksheets.find(w => w.id === subm?.worksheetId);
       if (!subm || !ws) return;
       let total = 0;
       ws.questions.forEach(q => {
         if (q.type === 'choice') total += Number(subm.questionScores[q.id] || 0);
-        else {
-          const inp = document.getElementById(`gscore_${subm.id}_${q.id}`);
-          const v = inp ? Math.max(0, Math.min(Number(q.points), Number(inp.value) || 0)) : 0;
-          subm.questionScores[q.id] = v; total += v;
-        }
+        else { const inp = document.getElementById(`gscore_${subm.id}_${q.id}`); const v = inp ? Math.max(0, Math.min(Number(q.points), Number(inp.value) || 0)) : 0; subm.questionScores[q.id] = v; total += v; }
       });
-      subm.totalScore = total;
-      subm.bonusScore = Math.max(0, Number(document.getElementById(`gbonus_${subm.id}`).value) || 0);
-      subm.allowAnswerReveal = document.getElementById(`greveal_${subm.id}`).checked;
-      subm.status = 'graded';
-      saveDB();
-
+      subm.totalScore = total; subm.bonusScore = Math.max(0, Number(document.getElementById(`gbonus_${subm.id}`).value) || 0);
+      subm.allowAnswerReveal = document.getElementById(`greveal_${subm.id}`).checked; subm.status = 'graded';
       const stu = db.users.find(u => u.id === subm.studentId);
-      const score13 = normalize13(subm.totalScore + subm.bonusScore, subm.maxPoints);
-      await saveScoreToAppwrite(stu ? stu.fullName : 'دانش‌آموز', ws.id, score13);
-
+      recordScoreLog(stu ? stu.fullName : 'دانش‌آموز', ws.id, normalize13(subm.totalScore + subm.bonusScore, subm.maxPoints));
       openAdminPortal(); switchAdminTab('grading'); showToast('ثبت شد.', 'success');
     }
 
     function renderAdminCloudTab() {
-      fillAppwriteForm();
+      document.getElementById('worker-sync-enabled').checked = Boolean(workerCfg.enabled);
+      document.getElementById('worker-state-url').value = workerCfg.stateUrl || '';
       document.getElementById('ai-endpoint').value = aiCfg.endpoint || '';
       document.getElementById('ai-model').value = aiCfg.model || 'gemini-2.5-flash';
+    }
+    function saveWorkerConfig(e) {
+      e.preventDefault();
+      workerCfg = { enabled: document.getElementById('worker-sync-enabled').checked, stateUrl: document.getElementById('worker-state-url').value.trim() };
+      localStorage.setItem(WORKER_CFG_KEY, JSON.stringify(workerCfg));
+      showToast('تنظیمات Worker ذخیره شد.', 'success');
+      manualCloudSync();
     }
     function saveAiConfig(e) {
       e.preventDefault();
@@ -2330,46 +1731,14 @@
       document.getElementById('set-brand-title').value = db.settings.brandTitle;
       document.getElementById('set-brand-slogan').value = db.settings.brandSlogan;
       document.getElementById('set-evaluator-name').value = db.settings.evaluatorName || 'سلمانپور';
-      const adm = db.users.find(u => u.role === 'admin');
-      if (adm) document.getElementById('set-admin-user').value = adm.username;
+      const adm = db.users.find(u => u.role === 'admin'); if (adm) document.getElementById('set-admin-user').value = adm.username;
       const students = db.users.filter(u => u.role === 'student');
-      document.getElementById('adm-full-gradebook').innerHTML = `<table class="w-full text-right text-xs"><thead><tr class="border-b"><th class="py-2 px-3">نام</th><th class="py-2 px-3">صندلی</th><th class="py-2 px-3">میانگین (از ۱۳)</th></tr></thead><tbody>${students.map(st => {
-        const subs = db.submissions.filter(s => s.studentId === st.id && s.status === 'graded');
-        const avg = subs.length ? (subs.reduce((a, s) => a + normalize13(s.totalScore + (s.bonusScore || 0), s.maxPoints), 0) / subs.length).toFixed(1) : '-';
-        return `<tr class="border-b border-slate-100 dark:border-slate-800"><td class="py-2 px-3 font-bold">${st.fullName}</td><td class="py-2 px-3">${st.seat || '-'}</td><td class="py-2 px-3 font-black text-indigo-600">${avg}</td></tr>`;
-      }).join('')}</tbody></table>`;
+      document.getElementById('adm-full-gradebook').innerHTML = `<table class="w-full text-right text-xs"><thead><tr class="border-b"><th class="py-2 px-3">نام</th><th class="py-2 px-3">صندلی</th><th class="py-2 px-3">میانگین (از ۱۳)</th></tr></thead><tbody>${students.map(st => { const subs = db.submissions.filter(s => s.studentId === st.id && s.status === 'graded'); const avg = subs.length ? (subs.reduce((a, s) => a + normalize13(s.totalScore + (s.bonusScore || 0), s.maxPoints), 0) / subs.length).toFixed(1) : '-'; return `<tr class="border-b border-slate-100 dark:border-slate-800"><td class="py-2 px-3 font-bold">${st.fullName}</td><td class="py-2 px-3">${st.seat || '-'}</td><td class="py-2 px-3 font-black text-indigo-600">${avg}</td></tr>`; }).join('')}</tbody></table>`;
     }
-    function saveSystemSettings(e) {
-      e.preventDefault();
-      db.settings.brandTitle = document.getElementById('set-brand-title').value.trim();
-      db.settings.brandSlogan = document.getElementById('set-brand-slogan').value.trim();
-      db.settings.evaluatorName = document.getElementById('set-evaluator-name').value.trim() || 'سلمانپور';
-      saveDB(); applyBranding(); showToast('ذخیره شد.', 'success');
-    }
-    async function updateAdminCredentials(e) {
-      e.preventDefault();
-      const adm = db.users.find(u => u.role === 'admin'); if (!adm) return;
-      adm.username = document.getElementById('set-admin-user').value.trim().toLowerCase();
-      adm.passHash = await sha256(document.getElementById('set-admin-pass').value.trim());
-      saveDB(); document.getElementById('set-admin-pass').value = ''; showToast('به‌روزرسانی شد.', 'success');
-    }
-    function exportBackupJSON() {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' }));
-      a.download = `baradaran3_backup_${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-    }
-    function importBackupJSON(e) {
-      const f = e.target.files[0]; if (!f) return;
-      const r = new FileReader();
-      r.onload = ev => {
-        try {
-          const p = JSON.parse(ev.target.result);
-          if (p && p.users && p.worksheets) { db = p; ensureDbShape(); saveDB(); applyBranding(); openAdminPortal(); showToast('بازیابی شد.', 'success'); }
-        } catch { showToast('فایل نامعتبر است.', 'error'); }
-      };
-      r.readAsText(f);
-    }
+    function saveSystemSettings(e) { e.preventDefault(); db.settings.brandTitle = document.getElementById('set-brand-title').value.trim(); db.settings.brandSlogan = document.getElementById('set-brand-slogan').value.trim(); db.settings.evaluatorName = document.getElementById('set-evaluator-name').value.trim() || 'سلمانپور'; saveDB(); applyBranding(); showToast('ذخیره شد.', 'success'); }
+    async function updateAdminCredentials(e) { e.preventDefault(); const adm = db.users.find(u => u.role === 'admin'); if (!adm) return; adm.username = document.getElementById('set-admin-user').value.trim().toLowerCase(); adm.passHash = await sha256(document.getElementById('set-admin-pass').value.trim()); saveDB(); document.getElementById('set-admin-pass').value = ''; showToast('به‌روزرسانی شد.', 'success'); }
+    function exportBackupJSON() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' })); a.download = `baradaran3_backup_${new Date().toISOString().slice(0, 10)}.json`; a.click(); }
+    function importBackupJSON(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { try { const p = JSON.parse(ev.target.result); if (p && p.users && p.worksheets) { db = p; ensureDbShape(); saveDB(); applyBranding(); openAdminPortal(); showToast('بازیابی شد.', 'success'); } } catch { showToast('فایل نامعتبر است.', 'error'); } }; r.readAsText(f); }
 
     initApp();
   </script>
